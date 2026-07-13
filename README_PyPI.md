@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://pypi.org/project/acadgis/"><img src="https://img.shields.io/pypi/v/acadgis?color=2b6cb0" alt="Version"></a>
   <a href="https://pepy.tech/project/acadgis"><img src="https://static.pepy.tech/badge/acadgis" alt="Downloads"></a>
-  <a href="https://pypi.org/project/acadgis/"><img src="https://img.shields.io/pypi/dm/acadgis?color=2d6a4f&label=downloads/month" alt="Downloads/month"></a>
+  <a href="https://pepy.tech/project/acadgis"><img src="https://static.pepy.tech/badge/acadgis/month" alt="Downloads/month"></a>
   <a href="https://pypi.org/project/acadgis/"><img src="https://img.shields.io/pypi/pyversions/acadgis?color=2d6a4f" alt="Python"></a>
   <a href="https://www.apache.org/licenses/LICENSE-2.0"><img src="https://img.shields.io/badge/license-Apache--2.0-1b9aaa.svg" alt="License"></a>
   <a href="https://doc.acadgis.com"><img src="https://img.shields.io/badge/docs-acadgis.com-ffb567.svg" alt="Docs"></a>
