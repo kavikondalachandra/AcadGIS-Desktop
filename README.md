@@ -6,6 +6,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/acadgis?color=2b6cb0)](https://pypi.org/project/acadgis/)
 [![Downloads](https://static.pepy.tech/badge/acadgis)](https://pepy.tech/project/acadgis)
+[![Downloads/month](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/riponcm/AcadGIS/main/.github/badges/downloads.json)](https://pypi.org/project/acadgis/)
 [![Python](https://img.shields.io/pypi/pyversions/acadgis?color=2d6a4f)](https://pypi.org/project/acadgis/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-1b9aaa.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-acadgis.com-ffb567.svg)](https://doc.acadgis.com)
