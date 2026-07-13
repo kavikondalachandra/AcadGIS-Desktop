@@ -12,6 +12,12 @@ from typing import Optional
 
 import numpy as np
 
+# pysheds (used below for flow accumulation) still calls ``np.in1d``, which
+# NumPy 2.3 removed in favour of the identical ``np.isin``. Restore the alias so
+# drainage extraction keeps working on modern NumPy.
+if not hasattr(np, "in1d"):  # pragma: no cover - depends on installed NumPy
+    np.in1d = np.isin
+
 
 def drainage(dem, *, threshold: int = 500):
     """Extract a stream network from a :class:`acadgis.DEM`.
