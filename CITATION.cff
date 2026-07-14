@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use AcadGIS in your research, please cite the paper below."
+title: "AcadGIS: A Single-Import Python Package for Reproducible, Publication-Ready Academic Maps"
+abstract: >-
+  AcadGIS is a free, open-source Python package for producing publication-ready
+  research maps — study areas, choropleths, thematic maps, satellite and terrain
+  layers — from a place name and a data table, through a single import.
+type: software
+authors:
+  - family-names: Malo
+    given-names: Ripon Chandra
+    affiliation: "Matily; University of Utah"
+  - family-names: Roy
+    given-names: Shatabdi
+  - family-names: Qiu
+    given-names: Tong
+repository-code: "https://github.com/riponcm/AcadGIS"
+url: "https://acadgis.com"
+license: Apache-2.0
+version: "0.2.0"
+keywords:
+  - GIS
+  - cartography
+  - thematic mapping
+  - study-area map
+  - reproducible research
+  - Python
+identifiers:
+  - type: doi
+    value: 10.48550/arXiv.2607.10017
+    description: "The arXiv paper describing AcadGIS"
+preferred-citation:
+  type: article
+  title: "AcadGIS: A Single-Import Python Package for Reproducible, Publication-Ready Academic Maps"
+  authors:
+    - family-names: Malo
+      given-names: Ripon Chandra
+    - family-names: Roy
+      given-names: Shatabdi
+    - family-names: Qiu
+      given-names: Tong
+  year: 2026
+  journal: "arXiv preprint arXiv:2607.10017"
+  doi: 10.48550/arXiv.2607.10017
+  url: "https://arxiv.org/abs/2607.10017"
