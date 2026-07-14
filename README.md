@@ -10,10 +10,11 @@
 [![Python](https://img.shields.io/pypi/pyversions/acadgis?color=2d6a4f)](https://pypi.org/project/acadgis/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-1b9aaa.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-acadgis.com-ffb567.svg)](https://doc.acadgis.com)
+[![arXiv](https://img.shields.io/badge/arXiv-2607.10017-b31b1b.svg)](https://arxiv.org/abs/2607.10017)
 
 ### Publication-ready study area maps for research — in a few lines of Python
 
-**[Website](https://acadgis.com)** &nbsp;&middot;&nbsp; **[Documentation](https://doc.acadgis.com)** &nbsp;&middot;&nbsp; **[PyPI](https://pypi.org/project/acadgis/)** &nbsp;&middot;&nbsp; **[Changelog](CHANGELOG.md)** &nbsp;&middot;&nbsp; **[Quick start](#quick-start)**
+**[Website](https://acadgis.com)** &nbsp;&middot;&nbsp; **[Documentation](https://doc.acadgis.com)** &nbsp;&middot;&nbsp; **[PyPI](https://pypi.org/project/acadgis/)** &nbsp;&middot;&nbsp; **[Paper (arXiv)](https://arxiv.org/abs/2607.10017)** &nbsp;&middot;&nbsp; **[Changelog](CHANGELOG.md)** &nbsp;&middot;&nbsp; **[Quick start](#quick-start)**
 
 </div>
 
@@ -201,13 +202,18 @@ in your work. See [`NOTICE`](NOTICE).
 
 ## Citation
 
+If AcadGIS helps your research, please cite the paper:
+
 ```bibtex
-@software{acadgis,
-  title  = {AcadGIS: publication-ready academic GIS study-area maps},
-  author = {Ripon Chandra Malo},
-  year   = {2026},
-  url    = {https://github.com/riponcm/AcadGIS},
-  note   = {Web app: https://acadgis.com}
+@misc{malo2026acadgis,
+  title         = {{AcadGIS}: A Single-Import {Python} Package for Reproducible, Publication-Ready Academic Maps},
+  author        = {Malo, Ripon Chandra and Roy, Shatabdi and Qiu, Tong},
+  year          = {2026},
+  eprint        = {2607.10017},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.MS},
+  doi           = {10.48550/arXiv.2607.10017},
+  url           = {https://arxiv.org/abs/2607.10017}
 }
 ```
 
