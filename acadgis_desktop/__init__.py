@@ -49,6 +49,11 @@ DATA_CITATIONS = [
         "url": "https://gadm.org",
     },
     {
+        "name": "DataMeet / Survey of India",
+        "description": "Official India country, state/UT, and district boundaries (MIT License).",
+        "url": "https://github.com/datameet/maps",
+    },
+    {
         "name": "Copernicus GLO-30 DEM",
         "description": "30 m global digital elevation model via AWS Open Data.",
         "url": "https://spacedata.copernicus.eu/",

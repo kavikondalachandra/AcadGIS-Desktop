@@ -15,6 +15,7 @@ If AcadGIS or AcadGIS-Desktop helps your research, please cite:
 
 Data Sources Attribution:
 - Administrative boundaries: GADM 4.1 (https://gadm.org) via pygadm (academic / non-commercial use).
+- Official India boundaries (Country, 36 States/UTs, Districts): Survey of India / DataMeet Maps (https://github.com/datameet/maps, MIT License).
 - Terrain DEM: Copernicus GLO-30 (AWS Open Data).
 - Land Cover: ESA WorldCover 10 m (v100 2020 / v200 2021).
 - Satellite NDVI: Sentinel-2 L2A via Element84 Earth Search STAC.

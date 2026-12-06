@@ -35,6 +35,25 @@ def test_countries_and_admin_geojson():
     assert len(data["centroids"]) >= 7
 
 
+def test_india_official_boundary_and_no_defacto_option():
+    from pathlib import Path
+
+    adm0 = load_admin_geojson("India", level=0, download=False)
+    # Official Survey of India northern latitude extends above 36.8N (no de facto truncation)
+    assert adm0["bounds"][3] > 36.8
+
+    adm1 = load_admin_geojson("India", level=1, download=False)
+    assert adm1["bounds"][3] > 36.8
+    assert "Ladakh" in adm1["names"]
+    assert "Jammu & Kashmir" in adm1["names"]
+
+    ui_dir = Path(__file__).resolve().parent.parent / "acadgis_desktop" / "ui"
+    for fname in ("index.html", "app.js"):
+        txt = (ui_dir / fname).read_text(encoding="utf-8")
+        assert "de facto" not in txt.lower()
+        assert "defacto" not in txt.lower()
+
+
 def test_csv_upload_parser():
     csv_bytes = b"name,lon,lat,temp\nDhaka,90.41,23.81,31.2\nSylhet,91.87,24.89,28.5\n"
     res = parse_uploaded_csv(csv_bytes, "sites.csv")
