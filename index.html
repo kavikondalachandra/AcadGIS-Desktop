@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AcadGIS-Desktop (v3.0.0) — Publication-Ready Academic GIS Windows Application</title>
+  <meta name="description" content="AcadGIS-Desktop is an installable Windows desktop GIS studio modeled after app.acadgis.com and powered by the open-source AcadGIS Python cartographic engine.">
+  <link rel="icon" type="image/svg+xml" href="brand/favicon-mark.svg">
+  <style>
+    :root {
+      --bg: #111315;
+      --surface: #171a1d;
+      --surface-2: #1f2428;
+      --border: #2c333a;
+      --text: #e6edf3;
+      --muted: #9aa6b2;
+      --accent: #10b981;
+      --accent-hover: #34d399;
+      --code-bg: #0d1117;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); text-decoration: underline; }
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+    .hero img.banner {
+      width: 100%;
+      max-width: 920px;
+      height: auto;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      margin: 0.4rem 0 0.5rem;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+    .hero p.lead {
+      max-width: 780px;
+      margin: 0 auto 1.15rem;
+      color: var(--muted);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-hover);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #08120e;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #06100c;
+    }
+    .callout {
+      background: rgba(16, 185, 129, 0.08);
+      border-left: 4px solid var(--accent);
+      padding: 0.9rem 1.1rem;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 1.75rem;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.6rem;
+      margin-bottom: 1.35rem;
+    }
+    h2 {
+      margin-top: 0;
+      margin-bottom: 0.85rem;
+      font-size: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.45rem;
+    }
+    h3 {
+      margin-top: 1.1rem;
+      margin-bottom: 0.45rem;
+      font-size: 1.02rem;
+      color: var(--accent-hover);
+    }
+    ul {
+      padding-left: 1.3rem;
+      margin: 0.4rem 0 0;
+    }
+    li { margin-bottom: 0.45rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+      font-size: 0.93rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 600;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      margin: 0.5rem 0;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
+    .copy-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+    .copy-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.3rem 0.65rem;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <img class="banner" src="brand/header.svg" alt="AcadGIS-Desktop — Windows Desktop GIS Studio for Academic Maps">
+      <h1>AcadGIS-Desktop (v3.0.0)</h1>
+      <p class="lead">
+        Publication-ready Windows desktop GIS studio modeled after
+        <a href="https://app.acadgis.com">app.acadgis.com</a> and powered by the open-source
+        <a href="https://github.com/riponcm/AcadGIS">AcadGIS</a> Python cartographic engine.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://github.com/kavikondalachandra/AcadGIS-Desktop">GitHub Repository</a>
+        <a class="btn" href="https://acadgis.com">Source Website</a>
+        <a class="btn" href="https://app.acadgis.com">Companion Web App</a>
+        <a class="btn" href="https://github.com/riponcm/AcadGIS">Original AcadGIS Repo</a>
+        <a class="btn" href="https://doc.acadgis.com">Documentation</a>
+        <a class="btn" href="https://arxiv.org/abs/2607.10017">Paper (arXiv:2607.10017)</a>
+      </div>
+    </header>
+
+    <div class="callout">
+      <strong>Redesign Idea – K.S.Chandra, 2026</strong>,
+      <a href="mailto:kavikondalaschandra@gmail.com">kavikondalaschandra@gmail.com</a>
+      &nbsp;|&nbsp;
+      Licensed under <a href="LICENSE">Apache License 2.0</a>
+    </div>
+
+    <section id="features">
+      <h2>Key Features</h2>
+      <ul>
+        <li><strong>Web-App Parity Desktop Interface:</strong> Dark 3-column studio (<code>#171717</code> sidebars, emerald <code>#10b981</code> controls, interactive SVG map sheet) powered by PyQt6, Qt WebEngine, and a local Flask server.</li>
+        <li><strong>5 Multi-Panel Templates:</strong> Single Map, 2-Map, 3-Map Cascade, 3-Map Series, and 4-Map Grid.</li>
+        <li><strong>Cascading Location Selector:</strong> 263 GADM countries (Bangladesh, India official boundaries, Iraq, and USA bundled offline; all others downloaded and cached on demand) with dynamic admin-level drilling.</li>
+        <li><strong>Interactive Canvas &amp; Annotation Toolbar:</strong> Drag/resize map frames, draggable North Arrows (4 styles), Scale Bars (3 styles), Legends, vector drawing tools, text labels, rulers (<code>px/in/cm/mm</code>), alignment grid, and Undo/Redo.</li>
+        <li><strong>11 Per-Frame Styling Accordions:</strong> Scale &amp; Fit, Water Layers, Region Fills (8 palettes), Data Layers (DEM, ESA WorldCover 10m, Sentinel-2 NDVI, OSM Roads, Cities), 9 Basemaps, Boundary, Frame Border, Coordinate Grid, Legend, Centroid Points, and Overlays.</li>
+        <li><strong>Built-in Internet GIS Downloader:</strong> GADM 4.1 boundaries (GeoJSON / GeoPackage), Copernicus GLO-30 DEM, ESA WorldCover 10m, Sentinel-2 L2A NDVI (Earth Search STAC), OpenStreetMap Rivers &amp; Roads (Overpass API), Natural Earth 10m vectors, and custom URLs.</li>
+        <li><strong>Local User Accounts &amp; Project Isolation:</strong> Optional local <code>bcrypt</code> registration/sign-in and Guest mode with per-user saved projects.</li>
+        <li><strong>Publication Export:</strong> High-resolution PNG (4&times; / 2&times; / 1&times;), SVG, and PDF exports via native Windows Save As dialogs.</li>
+      </ul>
+    </section>
+
+    <section id="system-requirements">
+      <h2>Windows PC System Requirements</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>Minimum</th>
+            <th>Recommended</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Operating System</strong></td>
+            <td>Windows 10 (64-bit, v1909+)</td>
+            <td>Windows 11 (64-bit)</td>
+          </tr>
+          <tr>
+            <td><strong>Architecture</strong></td>
+            <td>x64 (<code>x86_64</code>)</td>
+            <td>x64 (<code>x86_64</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Processor (CPU)</strong></td>
+            <td>Dual-core 2.0 GHz</td>
+            <td>Quad-core Intel Core i5 / AMD Ryzen 5 or higher</td>
+          </tr>
+          <tr>
+            <td><strong>Memory (RAM)</strong></td>
+            <td>4 GB</td>
+            <td>8 GB or more (for multi-panel maps, GeoTIFFs, DEM, &amp; NDVI)</td>
+          </tr>
+          <tr>
+            <td><strong>Disk Space</strong></td>
+            <td>1.5 GB free (~297 MB installer; ~1.07 GB installed)</td>
+            <td>3 GB+ free (for cached GADM, DEM, WorldCover, &amp; OSM files)</td>
+          </tr>
+          <tr>
+            <td><strong>Display &amp; GPU</strong></td>
+            <td>1280 &times; 768 resolution</td>
+            <td>1440 &times; 900 or 1920 &times; 1080 (Direct3D/OpenGL for Qt WebEngine)</td>
+          </tr>
+          <tr>
+            <td><strong>Network</strong></td>
+            <td>Offline supported for bundled countries (Bangladesh, India, Iraq, USA)</td>
+            <td>Broadband internet for live GADM (259 countries), basemaps, DEM, WorldCover, Sentinel-2, &amp; OSM</td>
+          </tr>
+          <tr>
+            <td><strong>Source Build (Optional)</strong></td>
+            <td>Python 3.9&ndash;3.15 (64-bit), Git</td>
+            <td>+ Inno Setup 6 (to rebuild <code>AcadGIS-Desktop-Setup.exe</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="installation">
+      <h2>Installation</h2>
+      <h3>Option 1: Windows Installer</h3>
+      <p>Build or run the Inno Setup installer from <code>dist_installer/AcadGIS-Desktop-Setup.exe</code> (or rebuild with <code>build_installer.ps1</code> using PyInstaller and Inno Setup 6).</p>
+      <h3>Option 2: Install from Source (pip)</h3>
+<pre><code>git clone https://github.com/kavikondalachandra/AcadGIS-Desktop.git
+cd AcadGIS-Desktop
+pip install .
+acadgis-desktop</code></pre>
+      <p>Or launch directly with Python:</p>
+<pre><code>python -m acadgis_desktop</code></pre>
+    </section>
+
+    <section id="citation">
+      <h2>Source Citation &amp; Credits</h2>
+      <p>If you use <strong>AcadGIS</strong> or <strong>AcadGIS-Desktop</strong> in your research, please cite the original AcadGIS paper:</p>
+      <div class="copy-wrap">
+        <strong>BibTeX</strong>
+        <button class="copy-btn" type="button" onclick="copyBibtex(this)">Copy BibTeX</button>
+      </div>
+<pre id="bibtex-block"><code>@misc{malo2026acadgis,
+  title         = {{AcadGIS}: A Single-Import {Python} Package for Reproducible, Publication-Ready Academic Maps},
+  author        = {Malo, Ripon Chandra and Roy, Shatabdi and Qiu, Tong},
+  year          = {2026},
+  eprint        = {2607.10017},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.MS},
+  doi           = {10.48550/arXiv.2607.10017},
+  url           = {https://arxiv.org/abs/2607.10017}
+}</code></pre>
+    </section>
+
+    <section id="contributors">
+      <h2>Contributors</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Contributor</th>
+            <th>Role</th>
+            <th>GitHub</th>
+            <th>Contact</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>K. S. Chandra</strong></td>
+            <td>Desktop Redesign Lead (2026)</td>
+            <td><a href="https://github.com/kavikondalachandra">@kavikondalachandra</a></td>
+            <td><a href="mailto:kavikondalaschandra@gmail.com">kavikondalaschandra@gmail.com</a></td>
+          </tr>
+          <tr>
+            <td><strong>Ripon Chandra Malo</strong></td>
+            <td>Collaborator &amp; Original AcadGIS Author</td>
+            <td><a href="https://github.com/riponcm">@riponcm</a></td>
+            <td><a href="mailto:riponce.buet@gmail.com">riponce.buet@gmail.com</a></td>
+          </tr>
+          <tr>
+            <td><strong>Google Antigravity</strong></td>
+            <td>AI Development Co-Author (<code>Co-authored-by</code>)</td>
+            <td>&mdash;</td>
+            <td><code>noreply@google.com</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      AcadGIS-Desktop &middot; Apache License 2.0 (<a href="LICENSE">View License</a>) &middot;
+      <a href="https://github.com/kavikondalachandra/AcadGIS-Desktop">GitHub</a>
+    </footer>
+  </div>
+
+  <script>
+    function copyBibtex(btn) {
+      var text = document.getElementById('bibtex-block').innerText;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = 'Copied!';
+          setTimeout(function() { btn.textContent = 'Copy BibTeX'; }, 1500);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
