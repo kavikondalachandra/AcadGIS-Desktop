@@ -43,6 +43,7 @@ _BUNDLED = {
     ("india", 0): "india_adm0.geojson",
     ("india", 1): "india_adm1.geojson",
     ("india", 2): "india_adm2.geojson",
+    ("india", 3): "india_adm3.geojson",
 }
 
 # Aliases so friendly country names resolve to a bundled key.
@@ -125,7 +126,10 @@ def _download(country: str, level: int, country_key: str) -> gpd.GeoDataFrame:
             f"{sorted({c for c, _ in _BUNDLED})}"
         ) from exc
 
-    gdf = pygadm.Items(name=country, content_level=level)
+    if country_key == "india":
+        gdf = pygadm.Items(admin="IND", content_level=level)
+    else:
+        gdf = pygadm.Items(name=country, content_level=level)
     if gdf.crs is None:
         gdf = gdf.set_crs("EPSG:4326")
     # cache for next time
@@ -141,6 +145,7 @@ def load_boundaries(
     level: Union[str, int] = "country",
     *,
     within: Optional[str] = None,
+    parent: Optional[str] = None,
     download: bool = True,
 ) -> gpd.GeoDataFrame:
     """Load administrative boundaries for ``country`` at ``level``.
@@ -185,6 +190,13 @@ def load_boundaries(
 
     if gdf.crs is None:
         gdf = gdf.set_crs("EPSG:4326")
+
+    if parent and lvl >= 2:
+        grandparent_col = f"NAME_{lvl - 2}"
+        if grandparent_col in gdf.columns:
+            p_matched, _ = match_one(parent, gdf[grandparent_col].unique().tolist())
+            if p_matched is not None:
+                gdf = gdf[gdf[grandparent_col] == p_matched].copy()
 
     if within and lvl >= 1:
         parent_col = f"NAME_{lvl - 1}"

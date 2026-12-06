@@ -90,6 +90,7 @@ def create_app() -> Flask:
             return jsonify({"error": "country parameter is required"}), 400
         level = int(request.args.get("level", "1"))
         within = request.args.get("within") or None
+        parent = request.args.get("parent") or None
         download = request.args.get("download", "true").lower() != "false"
         simplify_raw = request.args.get("simplify")
         simplify_tol = float(simplify_raw) if simplify_raw else None
@@ -98,6 +99,7 @@ def create_app() -> Flask:
                 country=country,
                 level=level,
                 within=within,
+                parent=parent,
                 download=download,
                 simplify_tol=simplify_tol,
             )

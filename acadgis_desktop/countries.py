@@ -8,7 +8,7 @@ import acadgis as agis
 # Friendly level-1 / level-2 / level-3 labels for common countries
 _LEVEL_LABELS: Dict[str, tuple[str, str, str]] = {
     "Bangladesh": ("Division", "District (optional)", "Sub-district / Upazila"),
-    "India": ("State / UT", "District (optional)", "Sub-district / Tehsil"),
+    "India": ("State / UT", "District (optional)", "Sub-district / Tehsil / City"),
     "United States": ("State", "County (optional)", "Sub-county / City"),
     "Iraq": ("Governorate", "District (optional)", "Sub-district"),
     "United Kingdom": ("Country / Nation", "County / Unitary (optional)", "District / Ward"),
@@ -36,6 +36,10 @@ def list_countries() -> List[dict]:
             name_str = str(name).strip()
             iso_str = str(iso3).strip()
             if not name_str:
+                continue
+            existing = countries.get(name_str)
+            # Keep canonical ISO3 codes (e.g. IND) instead of GADM Z-series views
+            if existing and (not existing["iso3"].startswith("Z") or iso_str.startswith("Z")):
                 continue
             lvl_names = _LEVEL_LABELS.get(
                 name_str, ("State / Province", "District (optional)", "Sub-district / City")
@@ -72,11 +76,12 @@ def load_admin_geojson(
     country: str,
     level: int = 1,
     within: Optional[str] = None,
+    parent: Optional[str] = None,
     download: bool = True,
     simplify_tol: Optional[float] = None,
 ) -> dict:
     """Load boundaries for ``country`` at ``level`` and return GeoJSON dict + metadata."""
-    gdf = agis.load_boundaries(country, level, within=within, download=download)
+    gdf = agis.load_boundaries(country, level, within=within, parent=parent, download=download)
     if gdf is None or len(gdf) == 0:
         raise ValueError(f"No boundaries returned for {country!r} at level {level}.")
 

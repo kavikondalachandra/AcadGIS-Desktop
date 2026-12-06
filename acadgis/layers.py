@@ -321,7 +321,14 @@ def add_topography(ax, area=None, *, cmap: str = "terrain", hillshade: bool = Tr
 # --------------------------------------------------------------------------- #
 def load_places(download: bool = True) -> gpd.GeoDataFrame:
     """Natural Earth populated places (cities) with ``name`` + ``pop`` columns."""
+    from pathlib import Path
     from .hydro import _NE_BASE, _cache_dir
+
+    bundled = Path(__file__).resolve().parent / "data" / "samples" / "places_10m.geojson"
+    if bundled.exists():
+        g = gpd.read_file(bundled)
+        return g.set_crs("EPSG:4326") if g.crs is None else g
+
     cache = _cache_dir() / "ne_10m_populated_places.geojson"
     if not cache.exists() and download:
         import io

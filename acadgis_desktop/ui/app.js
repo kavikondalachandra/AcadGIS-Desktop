@@ -210,8 +210,19 @@
     state.canvas.width = tpl.w;
     state.canvas.height = tpl.h;
     const prev = state.frames;
+    const baseStyle = prev[0]?.style;
     state.frames = tpl.frames.map((rect, i) => {
-      const style = preserveStyles && prev[i] ? { ...prev[i].style } : defaultFrameStyle(i);
+      let style;
+      if (preserveStyles && prev[i]) {
+        style = { ...prev[i].style };
+      } else {
+        style = defaultFrameStyle(i);
+        if (preserveStyles && baseStyle) {
+          style.subregions = baseStyle.subregions;
+          style.regionFills = baseStyle.regionFills;
+          style.gridLines = baseStyle.gridLines;
+        }
+      }
       return { rect: { ...rect }, style };
     });
     if (state.activeFrame >= state.frames.length) state.activeFrame = 0;
@@ -280,12 +291,14 @@
 
     // Determine role of panel idx based on template and depth selected
     const hasL1 = Boolean(loc.level1 && adm.adm2);
-    const hasL2 = Boolean(loc.level2 && adm.adm3);
-    const hasL3 = Boolean(loc.level3);
+    const hasL2 = Boolean(loc.level2);
+    const hasAdm3 = Boolean(adm.adm3 && adm.adm3.geojson?.features?.length);
+    const hasL3 = Boolean(loc.level3 && hasAdm3);
 
     if (state.template === "single") {
       if (hasL2 && hasL3) return { primary: filterFeatures(adm.adm3, adm.adm3.nameColumn, loc.level3), context: adm.adm3, highlight: loc.level3, title: `${loc.level3}, ${loc.level2}` };
-      if (hasL2) return { primary: adm.adm3, context: adm.adm3, highlight: null, title: `${loc.level2}, ${loc.level1}` };
+      if (hasL2 && hasAdm3) return { primary: adm.adm3, context: adm.adm3, highlight: null, title: `${loc.level2}, ${loc.level1}` };
+      if (hasL2 && adm.adm2) return { primary: filterFeatures(adm.adm2, adm.adm2.nameColumn, loc.level2), context: adm.adm2, highlight: loc.level2, title: `${loc.level2}, ${loc.level1}` };
       if (hasL1) return { primary: adm.adm2, context: adm.adm2, highlight: null, title: `${loc.level1}, ${loc.country}` };
       return { primary: adm.adm1, context: adm.adm1, highlight: null, title: loc.country };
     }
@@ -304,8 +317,11 @@
       if (hasL2 && hasL3) {
         return { primary: filterFeatures(adm.adm3, adm.adm3.nameColumn, loc.level3), highlightCol: null, highlightVal: null, title: loc.level3 };
       }
-      if (hasL2) {
-        return { primary: adm.adm3, highlightCol: null, highlightVal: null, title: loc.level2 };
+      if (hasL2 && hasAdm3) {
+        return { primary: adm.adm3, highlightCol: adm.adm3.nameColumn, highlightVal: loc.level3 || null, title: loc.level2 };
+      }
+      if (hasL2 && adm.adm2) {
+        return { primary: filterFeatures(adm.adm2, adm.adm2.nameColumn, loc.level2), highlightCol: null, highlightVal: null, title: loc.level2 };
       }
       if (hasL1) {
         return { primary: adm.adm2, highlightCol: adm.adm2.nameColumn, highlightVal: loc.level2 || null, title: loc.level1 };
@@ -325,13 +341,21 @@
     }
     if (idx === 2) {
       if (state.template === "grid" && hasL2) {
-        return { primary: adm.adm3, highlightCol: adm.adm3.nameColumn, highlightVal: loc.level3 || null, title: loc.level2 };
+        if (hasAdm3) {
+          return { primary: adm.adm3, highlightCol: adm.adm3.nameColumn, highlightVal: loc.level3 || null, title: loc.level2 };
+        }
+        if (adm.adm2) {
+          return { primary: filterFeatures(adm.adm2, adm.adm2.nameColumn, loc.level2), title: loc.level2 };
+        }
       }
       if (hasL2 && hasL3) {
         return { primary: filterFeatures(adm.adm3, adm.adm3.nameColumn, loc.level3), title: loc.level3 };
       }
-      if (hasL2) {
+      if (hasL2 && hasAdm3) {
         return { primary: adm.adm3, highlightCol: adm.adm3.nameColumn, highlightVal: loc.level3 || null, title: loc.level2 };
+      }
+      if (hasL2 && adm.adm2) {
+        return { primary: filterFeatures(adm.adm2, adm.adm2.nameColumn, loc.level2), title: loc.level2 };
       }
       if (hasL1) {
         return { primary: filterFeatures(adm.adm1, adm.adm1.nameColumn, loc.level1), title: `${loc.level1} Extent` };
@@ -339,11 +363,14 @@
       return { primary: adm.adm1, title: `${loc.country} Focus` };
     }
     // idx === 3 (grid 4th panel)
-    if (hasL3 && adm.adm3) {
+    if (hasL3) {
       return { primary: filterFeatures(adm.adm3, adm.adm3.nameColumn, loc.level3), title: loc.level3 };
     }
-    if (hasL2 && adm.adm3) {
+    if (hasL2 && hasAdm3) {
       return { primary: adm.adm3, title: `${loc.level2} Detail` };
+    }
+    if (hasL2 && adm.adm2) {
+      return { primary: filterFeatures(adm.adm2, adm.adm2.nameColumn, loc.level2), title: `${loc.level2} Detail` };
     }
     if (hasL1 && adm.adm2) {
       return { primary: adm.adm2, title: `${loc.level1} Detail` };
@@ -1645,8 +1672,9 @@
 
     setLoading(true, `Loading ${val}...`);
     try {
+      const parentParam = state.location.level1 ? `&parent=${encodeURIComponent(state.location.level1)}` : "";
       const adm3 = await apiJson(
-        `/api/boundaries?country=${encodeURIComponent(state.location.country)}&level=3&within=${encodeURIComponent(val)}&simplify=0.001`
+        `/api/boundaries?country=${encodeURIComponent(state.location.country)}&level=3&within=${encodeURIComponent(val)}${parentParam}&simplify=0.001`
       );
       state.adminData.adm3 = adm3;
       for (const n of adm3.names) {
@@ -1655,7 +1683,7 @@
         opt.textContent = n;
         $("selLevel3").appendChild(opt);
       }
-      $("selLevel3").disabled = false;
+      $("selLevel3").disabled = adm3.names.length === 0;
     } catch {
       // Many countries stop at level 2; keep graceful
     } finally {
