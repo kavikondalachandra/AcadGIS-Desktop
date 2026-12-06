@@ -13,6 +13,18 @@ from flask import Flask, jsonify, request, send_file, send_from_directory
 from werkzeug.serving import make_server
 
 from . import get_metadata
+from .auth import (
+    delete_user_project,
+    get_session_user,
+    get_user_project,
+    list_user_projects,
+    load_desktop_token,
+    login_user,
+    logout_session,
+    register_user,
+    save_user_project,
+    update_profile,
+)
 from .countries import list_countries, load_admin_geojson
 from .downloader import (
     cache_root,
@@ -321,6 +333,146 @@ def create_app() -> Flask:
             )
         except Exception as exc:
             return jsonify({"error": str(exc)}), 400
+
+    # ----------------------------------------------------------------------- #
+    # Authentication & User Projects API
+    # ----------------------------------------------------------------------- #
+    def _extract_token() -> Optional[str]:
+        tok = request.cookies.get("acadgis_session") or request.headers.get("X-Session-Token")
+        if not tok:
+            auth_hdr = request.headers.get("Authorization", "")
+            if auth_hdr.lower().startswith("bearer "):
+                tok = auth_hdr[7:].strip()
+        if not tok:
+            tok = load_desktop_token()
+        return tok or None
+
+    def _set_session_cookie(resp, token: Optional[str]):
+        if token:
+            resp.set_cookie("acadgis_session", token, httponly=True, samesite="Lax", max_age=30 * 86400)
+        else:
+            resp.delete_cookie("acadgis_session")
+        return resp
+
+    def _require_user():
+        user = get_session_user(_extract_token())
+        if not user:
+            return None, (jsonify({"error": "Authentication required. Please sign in."}), 401)
+        return user, None
+
+    @app.get("/api/auth/me")
+    def api_auth_me():
+        user = get_session_user(_extract_token())
+        return jsonify({
+            "authenticated": bool(user),
+            "mode": "user" if user else "guest",
+            "user": user,
+        })
+
+    @app.post("/api/auth/register")
+    def api_auth_register():
+        p = request.get_json(force=True, silent=True) or {}
+        try:
+            res = register_user(
+                username=p.get("username", ""),
+                email=p.get("email", ""),
+                password=p.get("password", ""),
+                display_name=p.get("displayName", ""),
+                affiliation=p.get("affiliation", ""),
+                remember_me=bool(p.get("rememberMe", True)),
+            )
+            resp = jsonify({"authenticated": True, "mode": "user", "user": res["user"]})
+            return _set_session_cookie(resp, res["token"]), 201
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/auth/login")
+    def api_auth_login():
+        p = request.get_json(force=True, silent=True) or {}
+        try:
+            res = login_user(
+                identifier=p.get("identifier", ""),
+                password=p.get("password", ""),
+                remember_me=bool(p.get("rememberMe", True)),
+            )
+            resp = jsonify({"authenticated": True, "mode": "user", "user": res["user"]})
+            return _set_session_cookie(resp, res["token"])
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 401
+
+    @app.post("/api/auth/logout")
+    @app.post("/api/auth/guest")
+    def api_auth_logout():
+        logout_session(_extract_token())
+        resp = jsonify({"authenticated": False, "mode": "guest", "user": None})
+        return _set_session_cookie(resp, None)
+
+    @app.post("/api/auth/profile")
+    def api_auth_profile():
+        user, err = _require_user()
+        if err:
+            return err
+        p = request.get_json(force=True, silent=True) or {}
+        try:
+            updated = update_profile(
+                user["id"],
+                display_name=p.get("displayName"),
+                affiliation=p.get("affiliation"),
+                current_password=p.get("currentPassword"),
+                new_password=p.get("newPassword"),
+            )
+            return jsonify({"user": updated})
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.get("/api/projects")
+    def api_projects_list():
+        user, err = _require_user()
+        if err:
+            return err
+        return jsonify({"projects": list_user_projects(user["id"])})
+
+    @app.post("/api/projects")
+    def api_projects_save():
+        user, err = _require_user()
+        if err:
+            return err
+        p = request.get_json(force=True, silent=True) or {}
+        try:
+            saved = save_user_project(
+                user["id"],
+                name=p.get("name", ""),
+                template=p.get("template", "two"),
+                country=p.get("country", ""),
+                state_dict=p.get("state") or {},
+                project_id=p.get("id"),
+            )
+            return jsonify({"project": saved})
+        except PermissionError as exc:
+            return jsonify({"error": str(exc)}), 403
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.get("/api/projects/<int:project_id>")
+    def api_projects_get(project_id: int):
+        user, err = _require_user()
+        if err:
+            return err
+        try:
+            return jsonify({"project": get_user_project(user["id"], project_id)})
+        except PermissionError as exc:
+            return jsonify({"error": str(exc)}), 404
+
+    @app.delete("/api/projects/<int:project_id>")
+    def api_projects_delete(project_id: int):
+        user, err = _require_user()
+        if err:
+            return err
+        try:
+            delete_user_project(user["id"], project_id)
+            return jsonify({"deleted": True, "id": project_id})
+        except PermissionError as exc:
+            return jsonify({"error": str(exc)}), 404
 
     return app
 

@@ -20,6 +20,7 @@ hiddenimports = [
     "PyQt6.QtWebEngineWidgets",
     "PyQt6.QtWebEngineCore",
     "flask",
+    "bcrypt",
     "pymupdf",
     "pygadm",
     "mapclassify",

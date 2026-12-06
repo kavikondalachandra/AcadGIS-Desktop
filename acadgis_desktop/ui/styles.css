@@ -452,8 +452,11 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
+}
+.top-toolbar .btn {
+  white-space: nowrap;
 }
 
 .tool-group {

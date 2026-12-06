@@ -197,6 +197,11 @@
     },
     exportFmt: "png",
     exportQuality: "high",
+    auth: {
+      authenticated: false,
+      mode: "guest",
+      user: null,
+    },
   };
 
   function initFramesForTemplate(tplKey, preserveStyles = true) {
@@ -1736,6 +1741,144 @@
     }
   }
 
+  // ==================== AUTH & SAVED PROJECTS ====================
+  function updateAuthState(authData) {
+    state.auth = {
+      authenticated: Boolean(authData?.authenticated),
+      mode: authData?.mode || "guest",
+      user: authData?.user || null,
+    };
+    const u = state.auth.user;
+    const pill = $("btnAccountPill");
+    const welcomeAuth = $("btnWelcomeAuth");
+    const startBtn = $("btnStartMapping");
+
+    if (state.auth.authenticated && u) {
+      pill.textContent = `👤 ${u.displayName}`;
+      pill.classList.add("btn-primary");
+      welcomeAuth.textContent = `👤 ${u.displayName} (Projects)`;
+      startBtn.textContent = `Continue as ${u.displayName}`;
+      $("authGuestPane").style.display = "none";
+      $("authUserPane").style.display = "block";
+      $("btnContinueGuest").style.display = "none";
+      $("userBadgeName").textContent = `${u.displayName} (@${u.username})`;
+      $("userBadgeMeta").textContent = [u.email, u.affiliation].filter(Boolean).join(" · ");
+      $("inpProfName").value = u.displayName || "";
+      $("inpProfAff").value = u.affiliation || "";
+    } else {
+      pill.textContent = "👤 Guest · Sign In";
+      pill.classList.remove("btn-primary");
+      welcomeAuth.textContent = "👤 Sign In / Register";
+      startBtn.textContent = "Got it — start mapping (Guest)";
+      $("authGuestPane").style.display = "block";
+      $("authUserPane").style.display = "none";
+      $("btnContinueGuest").style.display = "inline-flex";
+    }
+  }
+
+  function serializeProjectState() {
+    return {
+      template: state.template,
+      location: { ...state.location },
+      canvas: { ...state.canvas },
+      frames: state.frames.map((f) => ({
+        rect: { ...f.rect },
+        style: { ...f.style, rasterDataUrl: null, vectorOverlays: {} },
+      })),
+      userPoints: state.userPoints,
+      annotations: state.annotations,
+    };
+  }
+
+  async function restoreProjectState(saved) {
+    const p = saved.state || {};
+    if (p.template && TEMPLATES[p.template]) {
+      document.querySelectorAll("#templateGrid .template-card").forEach((c) => {
+        c.classList.toggle("active", c.dataset.template === p.template);
+      });
+      initFramesForTemplate(p.template, false);
+    }
+    if (p.canvas) state.canvas = { ...state.canvas, ...p.canvas };
+    syncCanvasInputs();
+
+    if (p.location?.country) {
+      $("selCountry").value = p.location.country;
+      await onCountryChanged(p.location.country);
+      if (p.location.level1) {
+        $("selLevel1").value = p.location.level1;
+        await onLevel1Changed(p.location.level1);
+      }
+      if (p.location.level2) {
+        $("selLevel2").value = p.location.level2;
+        await onLevel2Changed(p.location.level2);
+      }
+      if (p.location.level3) {
+        $("selLevel3").value = p.location.level3;
+        state.location.level3 = p.location.level3;
+      }
+    }
+    if (Array.isArray(p.frames)) {
+      p.frames.forEach((pf, idx) => {
+        if (state.frames[idx]) {
+          state.frames[idx].rect = { ...pf.rect };
+          state.frames[idx].style = { ...defaultFrameStyle(idx), ...pf.style };
+        }
+      });
+    }
+    state.userPoints = p.userPoints || null;
+    state.annotations = Array.isArray(p.annotations) ? p.annotations : [];
+    state.undoStack = [];
+    state.redoStack = [];
+    updateHistoryButtons();
+    syncRightSidebar();
+    renderCanvas();
+    state.frames.forEach((_, i) => scheduleFrameLayerSync(i));
+  }
+
+  async function refreshSavedProjects() {
+    if (!state.auth.authenticated) return;
+    try {
+      const data = await apiJson("/api/projects");
+      const list = $("savedProjectsList");
+      list.innerHTML = "";
+      if (!data.projects?.length) {
+        list.innerHTML = '<p class="toggle-sub">No saved projects yet. Configure a map and click Save Map above.</p>';
+        return;
+      }
+      for (const proj of data.projects) {
+        const row = document.createElement("div");
+        row.className = "cache-row";
+        row.innerHTML = `<div class="cache-meta"><div class="cache-name">${proj.name}</div><div class="cache-sub">${proj.country || "Blank"} · ${proj.template}</div></div>`;
+        const acts = document.createElement("div");
+        acts.style.display = "flex";
+        acts.style.gap = "5px";
+        const loadBtn = document.createElement("button");
+        loadBtn.className = "btn btn-sm btn-primary";
+        loadBtn.textContent = "Load";
+        loadBtn.onclick = async () => {
+          const full = await apiJson(`/api/projects/${proj.id}`);
+          $("modalAuth").classList.add("hidden");
+          await restoreProjectState(full.project);
+          showToast(`Loaded project "${proj.name}"`);
+        };
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-sm";
+        delBtn.textContent = "×";
+        delBtn.onclick = async () => {
+          await apiJson(`/api/projects/${proj.id}`, { method: "DELETE" });
+          await refreshSavedProjects();
+          showToast(`Deleted "${proj.name}"`);
+        };
+        acts.appendChild(loadBtn);
+        acts.appendChild(delBtn);
+        row.appendChild(acts);
+        list.appendChild(row);
+      }
+    } catch (err) {
+      showToast("Projects error: " + err.message);
+    }
+  }
+
   // ==================== EXPORT ====================
   async function performExport() {
     // Re-render in clean exportMode (no selection handles/rulers)
@@ -1784,11 +1927,16 @@
     initFramesForTemplate("two", false);
     setupCanvasInteraction();
 
-    // Load metadata + countries
+    // Load metadata + countries + current auth session
     try {
-      const [meta, cData] = await Promise.all([apiJson("/api/metadata"), apiJson("/api/countries")]);
+      const [meta, cData, authData] = await Promise.all([
+        apiJson("/api/metadata"),
+        apiJson("/api/countries"),
+        apiJson("/api/auth/me"),
+      ]);
       state.metadata = meta;
       state.countries = cData.countries || [];
+      updateAuthState(authData);
       $("txtCiteApa").textContent = meta.citationApa;
       $("txtCiteBibtex").textContent = meta.citationBibtex;
 
@@ -2075,6 +2223,156 @@
     $("btnStartMapping").onclick = () => $("modalAbout").classList.add("hidden");
     $("btnCopyApa").onclick = () => { navigator.clipboard.writeText($("txtCiteApa").textContent); showToast("APA citation copied!"); };
     $("btnCopyBibtex").onclick = () => { navigator.clipboard.writeText($("txtCiteBibtex").textContent); showToast("BibTeX copied!"); };
+
+    // Auth & Saved Projects Modal
+    const openAuthModal = () => {
+      $("loginErrorMsg").style.display = "none";
+      $("regErrorMsg").style.display = "none";
+      $("profMsg").style.display = "none";
+      $("modalAuth").classList.remove("hidden");
+      if (state.auth.authenticated) refreshSavedProjects();
+    };
+    $("btnAccountPill").onclick = openAuthModal;
+    $("btnWelcomeAuth").onclick = () => {
+      $("modalAbout").classList.add("hidden");
+      openAuthModal();
+    };
+    $("tabAuthLogin").onclick = () => {
+      $("tabAuthLogin").classList.add("active");
+      $("tabAuthRegister").classList.remove("active");
+      $("formLogin").style.display = "flex";
+      $("formRegister").style.display = "none";
+    };
+    $("tabAuthRegister").onclick = () => {
+      $("tabAuthRegister").classList.add("active");
+      $("tabAuthLogin").classList.remove("active");
+      $("formRegister").style.display = "flex";
+      $("formLogin").style.display = "none";
+    };
+    $("tabUserProjects").onclick = () => {
+      $("tabUserProjects").classList.add("active");
+      $("tabUserProfile").classList.remove("active");
+      $("paneUserProjects").style.display = "flex";
+      $("formProfile").style.display = "none";
+      refreshSavedProjects();
+    };
+    $("tabUserProfile").onclick = () => {
+      $("tabUserProfile").classList.add("active");
+      $("tabUserProjects").classList.remove("active");
+      $("formProfile").style.display = "flex";
+      $("paneUserProjects").style.display = "none";
+    };
+
+    $("formLogin").onsubmit = async (e) => {
+      e.preventDefault();
+      $("loginErrorMsg").style.display = "none";
+      try {
+        const res = await apiJson("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            identifier: $("inpLoginId").value.trim(),
+            password: $("inpLoginPass").value,
+            rememberMe: $("chkLoginRemember").checked,
+          }),
+        });
+        updateAuthState(res);
+        $("inpLoginPass").value = "";
+        await refreshSavedProjects();
+        showToast(`Welcome back, ${res.user.displayName}`);
+      } catch (err) {
+        $("loginErrorMsg").textContent = err.message;
+        $("loginErrorMsg").style.display = "block";
+      }
+    };
+
+    $("formRegister").onsubmit = async (e) => {
+      e.preventDefault();
+      $("regErrorMsg").style.display = "none";
+      try {
+        const res = await apiJson("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: $("inpRegUser").value.trim(),
+            email: $("inpRegEmail").value.trim(),
+            displayName: $("inpRegName").value.trim(),
+            affiliation: $("inpRegAff").value.trim(),
+            password: $("inpRegPass").value,
+            rememberMe: $("chkRegRemember").checked,
+          }),
+        });
+        updateAuthState(res);
+        $("inpRegPass").value = "";
+        await refreshSavedProjects();
+        showToast(`Account created — signed in as ${res.user.displayName}`);
+      } catch (err) {
+        $("regErrorMsg").textContent = err.message;
+        $("regErrorMsg").style.display = "block";
+      }
+    };
+
+    $("btnContinueGuest").onclick = async () => {
+      const res = await apiJson("/api/auth/guest", { method: "POST" });
+      updateAuthState(res);
+      $("modalAuth").classList.add("hidden");
+      showToast("Continuing in Guest mode");
+    };
+
+    $("btnSignOut").onclick = async () => {
+      const res = await apiJson("/api/auth/logout", { method: "POST" });
+      updateAuthState(res);
+      showToast("Signed out — switched to Guest mode");
+    };
+
+    $("formProfile").onsubmit = async (e) => {
+      e.preventDefault();
+      const msgEl = $("profMsg");
+      msgEl.style.display = "none";
+      try {
+        const res = await apiJson("/api/auth/profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            displayName: $("inpProfName").value.trim(),
+            affiliation: $("inpProfAff").value.trim(),
+            currentPassword: $("inpProfCurPass").value || null,
+            newPassword: $("inpProfNewPass").value || null,
+          }),
+        });
+        updateAuthState({ authenticated: true, mode: "user", user: res.user });
+        $("inpProfCurPass").value = "";
+        $("inpProfNewPass").value = "";
+        msgEl.style.color = "var(--accent)";
+        msgEl.textContent = "Profile updated.";
+        msgEl.style.display = "block";
+      } catch (err) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = err.message;
+        msgEl.style.display = "block";
+      }
+    };
+
+    $("btnSaveProject").onclick = async () => {
+      const name = $("inpSaveProjName").value.trim() || `${state.location.country || "Study Area"} (${state.template})`;
+      try {
+        await apiJson("/api/projects", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            template: state.template,
+            country: state.location.country || "",
+            state: serializeProjectState(),
+          }),
+        });
+        $("inpSaveProjName").value = "";
+        await refreshSavedProjects();
+        showToast(`Saved project "${name}"`);
+      } catch (err) {
+        showToast("Save failed: " + err.message, 4000);
+      }
+    };
 
     // Internet GIS Downloader Modal
     const openDl = () => {
