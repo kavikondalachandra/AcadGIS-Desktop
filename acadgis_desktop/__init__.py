@@ -25,6 +25,31 @@ REDESIGN_AUTHOR = "K.S.Chandra"
 REDESIGN_EMAIL = "kavikondalaschandra@gmail.com"
 REDESIGN_YEAR = 2026
 
+COLLABORATORS = [
+    {
+        "name": "Ripon Chandra Malo",
+        "role": "Collaborator & Original AcadGIS Author",
+        "email": "riponce.buet@gmail.com",
+        "github": "https://github.com/riponcm/AcadGIS",
+    },
+    {
+        "name": "K.S.Chandra",
+        "role": "Desktop Redesign Lead (2026)",
+        "email": "kavikondalaschandra@gmail.com",
+        "github": "https://github.com/kavikondalachandra/AcadGIS-Desktop",
+    },
+]
+
+SYSTEM_REQUIREMENTS = {
+    "os": "Windows 10 (64-bit, v1909+) or Windows 11 (64-bit)",
+    "architecture": "x64 (x86_64)",
+    "cpu": "Dual-core 2.0 GHz minimum (Quad-core i5 / Ryzen 5+ recommended)",
+    "ram": "4 GB minimum (8 GB+ recommended for rasters, DEM & NDVI)",
+    "storage": "1.5 GB free minimum (~297 MB installer, ~1.07 GB installed + cache)",
+    "display": "1280x768 minimum (1440x900+ recommended)",
+    "network": "Offline for bundled countries; internet required for live GADM, basemaps, DEM, WorldCover, NDVI & OSM",
+}
+
 CITATION_APA = (
     "Malo, R. C., Roy, S., & Qiu, T. (2026). AcadGIS: A Single-Import Python "
     "Package for Reproducible, Publication-Ready Academic Maps. arXiv preprint "
@@ -96,4 +121,6 @@ def get_metadata() -> dict:
         "citationApa": CITATION_APA,
         "citationBibtex": CITATION_BIBTEX,
         "dataCitations": DATA_CITATIONS,
+        "collaborators": COLLABORATORS,
+        "systemRequirements": SYSTEM_REQUIREMENTS,
     }

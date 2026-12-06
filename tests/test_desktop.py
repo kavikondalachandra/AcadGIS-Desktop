@@ -21,6 +21,8 @@ def test_metadata_citations_and_credits():
     assert meta["sourceGithubUrl"] == "https://github.com/riponcm/AcadGIS"
     assert "arXiv:2607.10017" in meta["citationApa"]
     assert "malo2026acadgis" in meta["citationBibtex"]
+    assert any(c["email"] == "riponce.buet@gmail.com" for c in meta["collaborators"])
+    assert "Windows 10" in meta["systemRequirements"]["os"]
 
 
 def test_countries_and_admin_geojson():

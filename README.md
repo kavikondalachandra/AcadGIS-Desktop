@@ -47,6 +47,21 @@
 
 ---
 
+## Windows PC System Requirements
+
+| Component | Minimum | Recommended |
+|---|---|---|
+| **Operating System** | Windows 10 (64-bit, v1909+) | Windows 11 (64-bit) |
+| **Architecture** | x64 (`x86_64`) | x64 (`x86_64`) |
+| **Processor (CPU)** | Dual-core 2.0 GHz | Quad-core Intel Core i5 / AMD Ryzen 5 or higher |
+| **Memory (RAM)** | 4 GB | 8 GB or more (for multi-panel maps, GeoTIFFs, DEM, & NDVI) |
+| **Disk Space** | 1.5 GB free (~297 MB installer; ~1.07 GB installed) | 3 GB+ free (for cached GADM, DEM, WorldCover, & OSM files) |
+| **Display & GPU** | 1280 × 768 resolution | 1440 × 900 or 1920 × 1080 (Direct3D/OpenGL for Qt WebEngine) |
+| **Network** | Offline supported for bundled countries (Bangladesh, India, Iraq, USA) | Broadband internet for live GADM (259 countries), XYZ basemaps, Copernicus DEM, ESA WorldCover, Sentinel-2 NDVI, & OSM |
+| **Source Build (Optional)** | Python 3.9–3.15 (64-bit), Git | + Inno Setup 6 (to rebuild `AcadGIS-Desktop-Setup.exe`) |
+
+---
+
 ## Windows Installation
 
 ### Option 1: Windows Installer (`AcadGIS-Desktop-Setup.exe`)
@@ -86,6 +101,7 @@ If you use **AcadGIS** or **AcadGIS-Desktop** in your research, please cite the 
 
 - **Source Website**: [https://acadgis.com](https://acadgis.com) · [https://app.acadgis.com](https://app.acadgis.com)
 - **Original Package Repository**: [https://github.com/riponcm/AcadGIS](https://github.com/riponcm/AcadGIS)
+- **Collaborator (Original Author)**: Ripon Chandra Malo — [riponce.buet@gmail.com](mailto:riponce.buet@gmail.com) ([github.com/riponcm/AcadGIS](https://github.com/riponcm/AcadGIS))
 - **Redesign Idea**: K.S.Chandra, 2026 — [kavikondalaschandra@gmail.com](mailto:kavikondalaschandra@gmail.com)
 - **Desktop Repository**: [https://github.com/kavikondalachandra/AcadGIS-Desktop](https://github.com/kavikondalachandra/AcadGIS-Desktop)
 
