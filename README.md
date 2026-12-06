@@ -109,6 +109,7 @@ If you use **AcadGIS** or **AcadGIS-Desktop** in your research, please cite the 
 |---|---|---|---|
 | **K. S. Chandra** | Desktop Redesign Lead (2026) | [@kavikondalachandra](https://github.com/kavikondalachandra) | [kavikondalaschandra@gmail.com](mailto:kavikondalaschandra@gmail.com) |
 | **Ripon Chandra Malo** | Collaborator & Original AcadGIS Author | [@riponcm](https://github.com/riponcm) | [riponce.buet@gmail.com](mailto:riponce.buet@gmail.com) |
+| **Google Antigravity** | AI Development Co-Author (`Co-authored-by`) | — | `noreply@google.com` |
 
 ## License
 
