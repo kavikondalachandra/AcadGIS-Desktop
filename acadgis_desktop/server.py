@@ -1,0 +1,342 @@
+"""Local Flask server powering the AcadGIS-Desktop UI and GIS backend API."""
+from __future__ import annotations
+
+import io
+import os
+import sys
+import tempfile
+import threading
+from pathlib import Path
+from typing import Optional
+
+from flask import Flask, jsonify, request, send_file, send_from_directory
+from werkzeug.serving import make_server
+
+from . import get_metadata
+from .countries import list_countries, load_admin_geojson
+from .downloader import (
+    cache_root,
+    download_dem_geotiff,
+    download_from_url,
+    download_gadm_boundaries,
+    download_natural_earth,
+    download_osm_vector,
+    download_sentinel2_ndvi,
+    download_worldcover_geotiff,
+    downloads_dir,
+    list_cached_files,
+    purge_cache,
+)
+from .renderer import (
+    export_svg_document,
+    fetch_vector_overlays,
+    load_local_vector_file,
+    parse_uploaded_csv,
+    render_frame_raster_layer,
+)
+
+
+def resource_root() -> Path:
+    """Return root directory containing UI assets and brand icons (supports PyInstaller)."""
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return Path(sys._MEIPASS)
+    return Path(__file__).resolve().parent.parent
+
+
+def create_app() -> Flask:
+    root = resource_root()
+    ui_dir = root / "acadgis_desktop" / "ui"
+    brand_dir = root / "brand"
+
+    app = Flask(__name__, static_folder=str(ui_dir), static_url_path="/static")
+    app.config["MAX_CONTENT_LENGTH"] = 250 * 1024 * 1024  # 250 MB uploads
+
+    @app.get("/")
+    def index():
+        return send_from_directory(ui_dir, "index.html")
+
+    @app.get("/brand/<path:filename>")
+    def serve_brand(filename: str):
+        return send_from_directory(brand_dir, filename)
+
+    @app.get("/api/health")
+    def api_health():
+        return jsonify({"status": "ok", "metadata": get_metadata()})
+
+    @app.get("/api/metadata")
+    def api_metadata():
+        return jsonify(get_metadata())
+
+    @app.get("/api/countries")
+    def api_countries():
+        return jsonify({"countries": list_countries()})
+
+    @app.get("/api/boundaries")
+    def api_boundaries():
+        country = request.args.get("country", "").strip()
+        if not country:
+            return jsonify({"error": "country parameter is required"}), 400
+        level = int(request.args.get("level", "1"))
+        within = request.args.get("within") or None
+        download = request.args.get("download", "true").lower() != "false"
+        simplify_raw = request.args.get("simplify")
+        simplify_tol = float(simplify_raw) if simplify_raw else None
+        try:
+            data = load_admin_geojson(
+                country=country,
+                level=level,
+                within=within,
+                download=download,
+                simplify_tol=simplify_tol,
+            )
+            return jsonify(data)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/frame-raster")
+    def api_frame_raster():
+        payload = request.get_json(force=True, silent=True) or {}
+        try:
+            res = render_frame_raster_layer(payload)
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/frame-vectors")
+    def api_frame_vectors():
+        payload = request.get_json(force=True, silent=True) or {}
+        try:
+            res = fetch_vector_overlays(payload)
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/upload/csv")
+    def api_upload_csv():
+        if "file" not in request.files:
+            return jsonify({"error": "No file uploaded"}), 400
+        f = request.files["file"]
+        try:
+            res = parse_uploaded_csv(f.read(), f.filename or "points.csv")
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/upload/vector")
+    def api_upload_vector():
+        if "file" not in request.files:
+            return jsonify({"error": "No vector file uploaded"}), 400
+        f = request.files["file"]
+        fname = Path(f.filename or "layer.geojson").name
+        target = downloads_dir() / f"local_{fname}"
+        f.save(target)
+        try:
+            res = load_local_vector_file(str(target))
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/upload/raster")
+    def api_upload_raster():
+        if "file" not in request.files:
+            return jsonify({"error": "No raster file uploaded"}), 400
+        f = request.files["file"]
+        fname = Path(f.filename or "raster.tif").name
+        target = downloads_dir() / f"local_{fname}"
+        f.save(target)
+        try:
+            from .downloader import _inspect_gis_file
+
+            return jsonify(_inspect_gis_file(target))
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.get("/api/cache/list")
+    def api_cache_list():
+        return jsonify({
+            "cacheDir": str(cache_root()),
+            "downloadsDir": str(downloads_dir()),
+            "files": list_cached_files(),
+        })
+
+    @app.post("/api/cache/purge")
+    def api_cache_purge():
+        return jsonify(purge_cache())
+
+    @app.post("/api/cache/open-folder")
+    def api_cache_open_folder():
+        folder = downloads_dir()
+        try:
+            if sys.platform == "win32":
+                os.startfile(str(folder))
+            return jsonify({"ok": True, "path": str(folder)})
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/cache/load-vector")
+    def api_cache_load_vector():
+        payload = request.get_json(force=True, silent=True) or {}
+        path = payload.get("path", "")
+        try:
+            p = Path(path).resolve()
+            root = cache_root().resolve()
+            if root not in p.parents and p != root:
+                return jsonify({"error": "File is outside cache directory"}), 403
+            return jsonify(load_local_vector_file(str(p)))
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.get("/api/cache/download-file")
+    def api_cache_download_file():
+        path = request.args.get("path", "")
+        p = Path(path).resolve()
+        root = cache_root().resolve()
+        if (root not in p.parents and p != root) or not p.is_file():
+            return jsonify({"error": "Invalid cached file path"}), 404
+        return send_file(p, as_attachment=True, download_name=p.name)
+
+    @app.post("/api/download/gadm")
+    def api_dl_gadm():
+        p = request.get_json(force=True, silent=True) or {}
+        try:
+            res = download_gadm_boundaries(
+                country=p["country"],
+                level=int(p.get("level", 1)),
+                within=p.get("within") or None,
+                fmt=p.get("format", "geojson"),
+            )
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/download/dem")
+    def api_dl_dem():
+        p = request.get_json(force=True, silent=True) or {}
+        try:
+            res = download_dem_geotiff(
+                area=p.get("area") or None,
+                bbox=p.get("bbox") or None,
+                within=p.get("within") or None,
+                max_size=int(p.get("maxSize", 1400)),
+                clip=bool(p.get("clip", True)),
+            )
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/download/worldcover")
+    def api_dl_worldcover():
+        p = request.get_json(force=True, silent=True) or {}
+        try:
+            res = download_worldcover_geotiff(
+                area=p.get("area") or None,
+                bbox=p.get("bbox") or None,
+                within=p.get("within") or None,
+                year=int(p.get("year", 2021)),
+            )
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/download/ndvi")
+    def api_dl_ndvi():
+        p = request.get_json(force=True, silent=True) or {}
+        try:
+            res = download_sentinel2_ndvi(
+                area=p.get("area") or None,
+                bbox=p.get("bbox") or None,
+                within=p.get("within") or None,
+                start=p.get("start", "2024-01-01"),
+                end=p.get("end", "2026-12-31"),
+                max_cloud=float(p.get("maxCloud", 15)),
+            )
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/download/osm")
+    def api_dl_osm():
+        p = request.get_json(force=True, silent=True) or {}
+        try:
+            res = download_osm_vector(
+                kind=p.get("kind", "rivers"),
+                area=p.get("area") or None,
+                bbox=p.get("bbox") or None,
+                within=p.get("within") or None,
+                fmt=p.get("format", "geojson"),
+            )
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/download/natural-earth")
+    def api_dl_ne():
+        p = request.get_json(force=True, silent=True) or {}
+        try:
+            res = download_natural_earth(dataset=p.get("dataset", "rivers_10m"))
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/download/url")
+    def api_dl_url():
+        p = request.get_json(force=True, silent=True) or {}
+        try:
+            res = download_from_url(url=p["url"], filename=p.get("filename") or None)
+            return jsonify(res)
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.post("/api/export")
+    def api_export():
+        p = request.get_json(force=True, silent=True) or {}
+        svg_text = p.get("svg", "")
+        fmt = (p.get("format") or "png").lower()
+        quality = (p.get("quality") or "high").lower()
+        filename = p.get("filename") or f"acadgis_map.{fmt}"
+        if not svg_text:
+            return jsonify({"error": "Missing SVG content"}), 400
+        try:
+            data = export_svg_document(svg_text, fmt=fmt, quality=quality)
+            mime_map = {
+                "png": "image/png",
+                "jpg": "image/jpeg",
+                "jpeg": "image/jpeg",
+                "svg": "image/svg+xml",
+                "pdf": "application/pdf",
+            }
+            if fmt == "png" and quality == "small":
+                ext = "jpg"
+                mime = "image/jpeg"
+                if filename.lower().endswith(".png"):
+                    filename = filename[:-4] + ".jpg"
+            else:
+                ext = fmt
+                mime = mime_map.get(ext, "application/octet-stream")
+            return send_file(
+                io.BytesIO(data),
+                mimetype=mime,
+                as_attachment=True,
+                download_name=filename,
+            )
+        except Exception as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    return app
+
+
+class ServerThread(threading.Thread):
+    """Background WSGI server bound to 127.0.0.1 on an ephemeral port."""
+
+    def __init__(self, host: str = "127.0.0.1", port: int = 0) -> None:
+        super().__init__(daemon=True)
+        self.flask_app = create_app()
+        self.server = make_server(host, port, self.flask_app, threaded=True)
+        self.port = self.server.server_port
+        self.url = f"http://{host}:{self.port}"
+
+    def run(self) -> None:
+        self.server.serve_forever()
+
+    def shutdown(self) -> None:
+        self.server.shutdown()

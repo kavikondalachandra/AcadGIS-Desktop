@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AcadGIS-Desktop v3.0 — Research Map Generator</title>
+  <link rel="icon" href="/brand/png/icon-32.png" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside class="sidebar-left">
+      <div class="sidebar-header">
+        <a href="https://acadgis.com" target="_blank" class="brand-wrap" title="Visit Source Project: acadgis.com">
+          <img src="/brand/png/icon-128.png" alt="AcadGIS-Desktop" class="brand-logo" />
+          <span class="brand-name">AcadGIS-Desktop</span>
+          <span class="version-badge">v3.0</span>
+        </a>
+        <button id="btnOpenAbout" class="btn btn-sm" title="Citation, Source Links & Redesign Credits">Cite / Info</button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- 0 · TEMPLATE -->
+        <div class="section-block">
+          <div class="section-title"><span class="step-badge">0</span> Template</div>
+          <div class="template-grid" id="templateGrid">
+            <div class="template-card" data-template="single">
+              <svg width="42" height="28" viewBox="0 0 42 28"><rect x="6" y="4" width="30" height="20" rx="2" fill="none" stroke="#10b981" stroke-width="1.6"/></svg>
+              <span>Single Map</span>
+            </div>
+            <div class="template-card active" data-template="two">
+              <svg width="42" height="28" viewBox="0 0 42 28">
+                <rect x="3" y="4" width="16" height="20" rx="1.5" fill="none" stroke="#10b981" stroke-width="1.5"/>
+                <rect x="21" y="4" width="18" height="20" rx="1.5" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-width="1.5"/>
+              </svg>
+              <span>2-Map</span>
+            </div>
+            <div class="template-card" data-template="cascade">
+              <svg width="42" height="28" viewBox="0 0 42 28">
+                <rect x="3" y="3" width="14" height="10" rx="1" fill="none" stroke="#10b981" stroke-width="1.4"/>
+                <rect x="3" y="15" width="14" height="10" rx="1" fill="none" stroke="#10b981" stroke-width="1.4"/>
+                <rect x="19" y="3" width="20" height="22" rx="1" fill="none" stroke="#10b981" stroke-width="1.4"/>
+              </svg>
+              <span>3-Map Cascade</span>
+            </div>
+            <div class="template-card" data-template="series">
+              <svg width="42" height="28" viewBox="0 0 42 28">
+                <rect x="2" y="4" width="11" height="20" rx="1" fill="none" stroke="#10b981" stroke-width="1.4"/>
+                <rect x="15.5" y="4" width="11" height="20" rx="1" fill="none" stroke="#10b981" stroke-width="1.4"/>
+                <rect x="29" y="4" width="11" height="20" rx="1" fill="none" stroke="#10b981" stroke-width="1.4"/>
+              </svg>
+              <span>3-Map Series</span>
+            </div>
+            <div class="template-card" data-template="grid">
+              <svg width="42" height="28" viewBox="0 0 42 28">
+                <rect x="4" y="3" width="16" height="10" rx="1" fill="none" stroke="#10b981" stroke-width="1.4"/>
+                <rect x="22" y="3" width="16" height="10" rx="1" fill="none" stroke="#10b981" stroke-width="1.4"/>
+                <rect x="4" y="15" width="16" height="10" rx="1" fill="none" stroke="#10b981" stroke-width="1.4"/>
+                <rect x="22" y="15" width="16" height="10" rx="1" fill="none" stroke="#10b981" stroke-width="1.4"/>
+              </svg>
+              <span>4-Map Grid</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1 · LOCATION -->
+        <div class="section-block">
+          <div class="section-title"><span class="step-badge">1</span> Location</div>
+          <div class="field-group">
+            <div class="field-label"><span>Country</span><span id="countryBadge" class="val-readout"></span></div>
+            <select id="selCountry" class="ui-select">
+              <option value="">Select country...</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <div class="field-label"><span id="lblLevel1">State / Province</span></div>
+            <select id="selLevel1" class="ui-select" disabled>
+              <option value="">Select state...</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <div class="field-label"><span id="lblLevel2">District (optional)</span></div>
+            <select id="selLevel2" class="ui-select" disabled>
+              <option value="">Select district...</option>
+            </select>
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <div class="field-label"><span id="lblLevel3">Sub-district / City</span></div>
+            <select id="selLevel3" class="ui-select" disabled>
+              <option value="">Optional city...</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 2 · CANVAS -->
+        <div class="section-block">
+          <div class="section-title"><span class="step-badge">2</span> Canvas</div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div>
+              <div class="field-label"><span>CANVAS WIDTH</span></div>
+              <input id="inpCanvasW" type="number" class="ui-input" value="900" min="300" max="3000" />
+            </div>
+            <div>
+              <div class="field-label"><span>CANVAS HEIGHT</span></div>
+              <input id="inpCanvasH" type="number" class="ui-input" value="500" min="300" max="3000" />
+            </div>
+          </div>
+          <div class="color-row">
+            <div class="color-left">
+              <input id="colCanvasBg" type="color" class="color-swatch" value="#ffffff" />
+              <span>Canvas BG</span>
+            </div>
+            <span id="hexCanvasBg" class="hex-code">#ffffff</span>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-text"><span class="toggle-title">Connector Lines</span></div>
+            <label class="switch"><input id="chkConnectors" type="checkbox" checked /><span class="slider-pill"></span></label>
+          </div>
+          <div id="connectorColorRow" class="color-row">
+            <div class="color-left">
+              <input id="colConnector" type="color" class="color-swatch" value="#333333" />
+              <span>Connector Color</span>
+            </div>
+            <span id="hexConnector" class="hex-code">#333333</span>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">Stable Render Mode</span>
+              <span class="toggle-sub">Lower edit-time raster load for dense multi-panel maps.</span>
+            </div>
+            <label class="switch"><input id="chkStableMode" type="checkbox" /><span class="slider-pill"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-text"><span class="toggle-title">Canvas Rulers</span></div>
+            <label class="switch"><input id="chkRulers" type="checkbox" /><span class="slider-pill"></span></label>
+          </div>
+          <div id="rulerUnitsRow" class="field-group" style="display:none;">
+            <div class="field-label"><span>Ruler Units</span></div>
+            <select id="selRulerUnits" class="ui-select">
+              <option value="px">Pixels (px)</option>
+              <option value="in">Inches (in)</option>
+              <option value="cm">Centimeters (cm)</option>
+              <option value="mm">Millimeters (mm)</option>
+            </select>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-text"><span class="toggle-title">Canvas Grid</span></div>
+            <label class="switch"><input id="chkCanvasGrid" type="checkbox" /><span class="slider-pill"></span></label>
+          </div>
+          <div id="canvasGridControls" style="display:none;">
+            <div class="color-row">
+              <div class="color-left">
+                <input id="colCanvasGrid" type="color" class="color-swatch" value="#e5e5e5" />
+                <span>Grid Color</span>
+              </div>
+              <span id="hexCanvasGrid" class="hex-code">#e5e5e5</span>
+            </div>
+            <div class="field-group">
+              <div class="field-label"><span>GRID OPACITY</span><span id="valCanvasGridOp" class="val-readout">0.5</span></div>
+              <input id="rngCanvasGridOp" type="range" class="ui-range" min="0.1" max="1" step="0.05" value="0.5" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 · YOUR DATA & INTERNET GIS DOWNLOADER -->
+        <div class="section-block">
+          <div class="section-title"><span class="step-badge">3</span> Your Data &amp; GIS Files</div>
+          <div class="stack-v">
+            <button id="btnUploadCsv" class="btn btn-dashed btn-full">↑ Upload CSV (points)</button>
+            <button id="btnUploadVector" class="btn btn-dashed btn-full">↑ Upload Vector (GeoJSON / SHP / GPKG)</button>
+            <button id="btnUploadRaster" class="btn btn-dashed btn-full">↑ Upload Raster (GeoTIFF)</button>
+            <button id="btnOpenDownloader" class="btn btn-primary btn-full">🌐 Internet GIS Downloader</button>
+          </div>
+          <input id="fileCsv" type="file" accept=".csv" hidden />
+          <input id="fileVector" type="file" accept=".geojson,.json,.gpkg,.shp,.zip,.kml" hidden />
+          <input id="fileRaster" type="file" accept=".tif,.tiff" hidden />
+          <p id="dataStatusNote" class="toggle-sub" style="margin-top:8px;">
+            Local files stay on your PC. Internet GIS Downloader fetches GADM, Copernicus DEM, ESA WorldCover, Sentinel-2 NDVI &amp; OSM data directly.
+          </p>
+        </div>
+
+        <!-- 4 · EXPORT -->
+        <div class="section-block" style="margin-bottom:4px;">
+          <div class="section-title"><span class="step-badge">4</span> Export</div>
+          <div class="stack-v">
+            <button id="btnExportPng" class="btn btn-full" disabled>↓ Export PNG</button>
+            <div class="grid-2">
+              <button id="btnExportSvg" class="btn" disabled>Export SVG</button>
+              <button id="btnExportPdf" class="btn" disabled>Export PDF</button>
+            </div>
+            <button id="btnPurgeCache" class="btn btn-amber btn-full">🗑 Purge App Cache</button>
+            <button id="btnReset" class="btn btn-full" disabled>↺ Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div>
+          <a href="https://acadgis.com" target="_blank">acadgis.com</a> ·
+          <a href="https://app.acadgis.com" target="_blank">Web App</a> ·
+          <a href="https://github.com/riponcm/AcadGIS" target="_blank">Source GitHub</a> ·
+          <span>Apache-2.0</span>
+        </div>
+        <div>
+          Redesign Idea – K.S.Chandra, 2026 (<a href="mailto:kavikondalaschandra@gmail.com">email</a>) ·
+          <a href="https://github.com/kavikondalachandra/AcadGIS-Desktop" target="_blank">Desktop GitHub</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== CENTER WORKSPACE ==================== -->
+    <main class="workspace-center">
+      <div class="top-toolbar">
+        <div class="tool-group" id="drawingTools">
+          <button class="tool-btn active" data-tool="select" title="Select / Move (V)">⬉</button>
+          <button class="tool-btn" data-tool="line" title="Line">╱</button>
+          <button class="tool-btn" data-tool="arrow" title="Arrow">→</button>
+          <button class="tool-btn" data-tool="rect" title="Rectangle">▭</button>
+          <button class="tool-btn" data-tool="polygon" title="Polygon (double-click to finish)">⬠</button>
+          <button class="tool-btn" data-tool="circle" title="Circle / Ellipse">◯</button>
+          <button class="tool-btn" data-tool="icon" title="Icon / Marker">📍</button>
+          <button class="tool-btn" data-tool="text" title="Text Label">T</button>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="ctx-controls">
+          <label>Color <input id="toolColor" type="color" class="color-swatch" value="#333333" /></label>
+          <label id="wrapFill" style="display:none;">
+            Fill <input id="toolFillColor" type="color" class="color-swatch" value="#ffffff" />
+            <button id="btnToolFillToggle" class="btn btn-sm" type="button">Off</button>
+          </label>
+          <label id="wrapStroke">
+            W <input id="toolWidth" type="range" class="ui-range" style="width:65px;" min="0.5" max="5" step="0.5" value="1.5" />
+          </label>
+          <label id="wrapIconKind" style="display:none;">
+            <select id="toolIconKind" class="ui-select" style="height:26px;width:96px;">
+              <option value="pin">Pin</option>
+              <option value="star">Star</option>
+              <option value="triangle">Triangle</option>
+              <option value="diamond">Diamond</option>
+              <option value="cross">Cross</option>
+              <option value="flag">Flag</option>
+              <option value="bullseye">Bullseye</option>
+              <option value="target">Target</option>
+              <option value="arrow">Arrow</option>
+              <option value="home">Home</option>
+            </select>
+          </label>
+          <label id="wrapTextOpts" style="display:none;">
+            Sz <input id="toolTextSize" type="number" class="ui-input" style="height:26px;width:48px;" min="6" max="72" value="12" />
+            <select id="toolTextFont" class="ui-select" style="height:26px;width:86px;">
+              <option value="sans-serif">Sans</option>
+              <option value="serif">Serif</option>
+              <option value="monospace">Mono</option>
+              <option value="Georgia, serif">Georgia</option>
+              <option value="'DM Sans', sans-serif">DM Sans</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="tool-group">
+          <button id="btnTopDownloader" class="btn btn-sm" title="Download Rasters &amp; Vectors">🌐 GIS Downloads</button>
+          <button id="btnTopCitation" class="btn btn-sm" title="Source Citation &amp; Redesign Credits">📄 Citation</button>
+          <div class="toolbar-divider"></div>
+          <button id="btnUndo" class="tool-btn" title="Undo (Ctrl+Z)" disabled>↶</button>
+          <button id="btnRedo" class="tool-btn" title="Redo (Ctrl+Shift+Z)" disabled>↷</button>
+          <button id="btnDeleteSelected" class="tool-btn" title="Delete Selected Annotation (Del)" style="display:none;">🗑</button>
+        </div>
+      </div>
+
+      <div class="canvas-stage">
+        <div class="info-banner top-banner">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="/brand/png/icon-64.png" width="28" height="28" style="border-radius:6px;" alt="AcadGIS" />
+            <div>
+              <div class="info-banner-main">
+                AcadGIS-Desktop (Apache-2.0) · Companion Windows Studio to <a href="https://app.acadgis.com" target="_blank">app.acadgis.com</a>
+              </div>
+              <div class="info-banner-sub">
+                Redesign Idea – K.S.Chandra, 2026 (<a href="mailto:kavikondalaschandra@gmail.com">kavikondalaschandra@gmail.com</a>) ·
+                <a href="https://github.com/riponcm/AcadGIS" target="_blank">riponcm/AcadGIS</a> ·
+                <a href="https://github.com/kavikondalachandra/AcadGIS-Desktop" target="_blank">kavikondalachandra/AcadGIS-Desktop</a>
+              </div>
+            </div>
+          </div>
+          <button id="btnBannerCite" class="btn btn-sm">View Citation</button>
+        </div>
+
+        <div class="canvas-sheet-wrap" id="canvasSheetWrap">
+          <svg id="mapSvg" xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500"></svg>
+          <div id="loadingOverlay" class="loading-overlay hidden">
+            <div class="spinner"></div>
+            <div id="loadingText">Loading...</div>
+          </div>
+        </div>
+
+        <div class="info-banner bottom-banner">
+          <div>
+            <div class="info-banner-main">
+              Source Citation: Malo, R. C., Roy, S., &amp; Qiu, T. (2026) · <em>AcadGIS</em> · arXiv:2607.10017
+            </div>
+            <div class="info-banner-sub">
+              Internet GIS Engine: GADM 4.1 · Copernicus GLO-30 DEM · ESA WorldCover 10m · Sentinel-2 NDVI · Natural Earth · OpenStreetMap · <a href="https://doc.acadgis.com" target="_blank">doc.acadgis.com</a>
+            </div>
+          </div>
+          <a href="https://arxiv.org/abs/2607.10017" target="_blank" class="btn btn-sm" style="text-decoration:none;">arXiv Paper</a>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== RIGHT SIDEBAR ==================== -->
+    <aside class="sidebar-right">
+      <div class="sidebar-header">
+        <div class="brand-wrap">
+          <span style="color:var(--accent);font-size:15px;">🖌</span>
+          <span class="brand-name" style="font-size:12px;letter-spacing:0.05em;">MAP STYLING</span>
+        </div>
+        <span class="version-badge" id="activeLayerBadge">Active Layer</span>
+      </div>
+
+      <div class="layer-tabs" id="layerTabs">
+        <button class="layer-tab active" data-frame="0">Map A</button>
+        <button class="layer-tab" data-frame="1">Map B</button>
+      </div>
+
+      <div class="sidebar-scroll" style="padding:0;" id="styleAccordions">
+        <!-- 1. SCALE & FIT -->
+        <div class="accordion-item open" data-acc="scale">
+          <button class="accordion-head"><span>⤢ Scale &amp; Fit</span><span>▾</span></button>
+          <div class="accordion-body">
+            <div class="field-label"><span>Zoom Level</span></div>
+            <div class="stepper-row">
+              <div class="stepper-box">
+                <button id="btnZoomOut" type="button">−</button>
+                <span id="valZoom">0.0</span>
+                <button id="btnZoomIn" type="button">+</button>
+              </div>
+              <button id="btnZoomAuto" class="btn btn-sm" type="button">AUTO</button>
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <div class="field-label"><span>Margin / Fit Padding</span><span id="valPadding" class="val-readout">20px</span></div>
+              <input id="rngPadding" type="range" class="ui-range" min="0" max="120" step="4" value="20" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. WATER LAYERS -->
+        <div class="accordion-item" data-acc="water">
+          <button class="accordion-head"><span>💧 Water Layers</span><span>▸</span></button>
+          <div class="accordion-body">
+            <div class="toggle-row">
+              <div class="toggle-text">
+                <span class="toggle-title">Water Bodies (lakes, seas)</span>
+                <span class="toggle-sub">Standard Global Baseline (Fast)</span>
+              </div>
+              <label class="switch"><input id="chkWaterBodies" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div id="waterBodiesOpts" style="display:none;">
+              <div class="color-row">
+                <div class="color-left"><input id="colWaterBody" type="color" class="color-swatch" value="#a8d8ea" /><span>Water body color</span></div>
+                <span id="hexWaterBody" class="hex-code">#a8d8ea</span>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-text">
+                <span class="toggle-title">Main Waterways</span>
+                <span class="toggle-sub">Global Hydraulics (NE / OSM)</span>
+              </div>
+              <label class="switch"><input id="chkWaterways" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div id="waterwaysOpts" style="display:none;">
+              <div class="field-group">
+                <div class="field-label"><span>Source</span></div>
+                <select id="selWaterwaysSrc" class="ui-select">
+                  <option value="ne">Natural Earth (Fast)</option>
+                  <option value="osm">OpenStreetMap (High Fidelity)</option>
+                </select>
+              </div>
+              <div class="color-row">
+                <div class="color-left"><input id="colRiver" type="color" class="color-swatch" value="#3b82f6" /><span>River color</span></div>
+                <span id="hexRiver" class="hex-code">#3b82f6</span>
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span>Base Weight</span><span id="valRiverW" class="val-readout">1</span></div>
+                <input id="rngRiverW" type="range" class="ui-range" min="0.1" max="3" step="0.1" value="1" />
+              </div>
+              <div class="field-group" style="margin-bottom:0;">
+                <div class="field-label"><span>Base Opacity</span><span id="valRiverOp" class="val-readout">1</span></div>
+                <input id="rngRiverOp" type="range" class="ui-range" min="0.1" max="1" step="0.05" value="1" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. REGION FILLS -->
+        <div class="accordion-item" data-acc="fills">
+          <button class="accordion-head"><span>◫ Region Fills</span><span>▸</span></button>
+          <div class="accordion-body">
+            <div class="toggle-row">
+              <div class="toggle-text"><span class="toggle-title">Internal Sub-regions</span></div>
+              <label class="switch"><input id="chkSubregions" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div id="subregionsOpts" style="display:none;">
+              <div class="color-row">
+                <div class="color-left"><input id="colSubBorder" type="color" class="color-swatch" value="#555555" /><span>Borders</span></div>
+                <span id="hexSubBorder" class="hex-code">#555555</span>
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span>Weight</span><span id="valSubWeight" class="val-readout">1.0px</span></div>
+                <input id="rngSubWeight" type="range" class="ui-range" min="0.3" max="4" step="0.1" value="1" />
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-text"><span class="toggle-title">Show Region Labels</span></div>
+                <label class="switch"><input id="chkRegLabels" type="checkbox" /><span class="slider-pill"></span></label>
+              </div>
+              <div id="regLabelOpts" style="display:none;">
+                <div class="color-row">
+                  <div class="color-left"><input id="colRegLabel" type="color" class="color-swatch" value="#222222" /><span>Label color</span></div>
+                  <span id="hexRegLabel" class="hex-code">#222222</span>
+                </div>
+                <div class="field-group">
+                  <div class="field-label"><span>Label Size</span><span id="valRegLabelSize" class="val-readout">8px</span></div>
+                  <input id="rngRegLabelSize" type="range" class="ui-range" min="6" max="16" step="1" value="8" />
+                </div>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-text"><span class="toggle-title">Enable Colored Region Fills</span></div>
+                <label class="switch"><input id="chkRegionFills" type="checkbox" /><span class="slider-pill"></span></label>
+              </div>
+              <div id="regionFillOpts" style="display:none;">
+                <div class="field-group">
+                  <div class="field-label"><span>Fill Opacity</span><span id="valFillOp" class="val-readout">0.35</span></div>
+                  <input id="rngFillOp" type="range" class="ui-range" min="0.05" max="1" step="0.05" value="0.35" />
+                </div>
+                <div class="field-label"><span>Modern Palettes</span></div>
+                <div class="palette-grid" id="paletteGrid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. DATA LAYERS -->
+        <div class="accordion-item" data-acc="data">
+          <button class="accordion-head"><span>⛰ Data Layers</span><span>▸</span></button>
+          <div class="accordion-body">
+            <div class="toggle-row">
+              <div class="toggle-text"><span class="toggle-title">Clip to Study Area</span></div>
+              <label class="switch"><input id="chkClipArea" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-text"><span class="toggle-title">Terrain Relief (Copernicus DEM)</span></div>
+              <label class="switch"><input id="chkTerrain" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div id="terrainOpts" style="display:none;">
+              <div class="field-group">
+                <div class="field-label"><span>Style</span></div>
+                <select id="selTerrainStyle" class="ui-select">
+                  <option value="hillshade">Grayscale Hillshade</option>
+                  <option value="colored">Colored Relief (Elevation)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span>Relief Opacity</span><span id="valTerrainOp" class="val-readout">0.75</span></div>
+                <input id="rngTerrainOp" type="range" class="ui-range" min="0.1" max="1" step="0.05" value="0.75" />
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-text">
+                <span class="toggle-title">Land Cover (ESA WorldCover 10m)</span>
+                <span class="toggle-sub">Public Cloud-Optimized GeoTIFFs</span>
+              </div>
+              <label class="switch"><input id="chkLandcover" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div id="landcoverOpts" style="display:none;">
+              <div class="field-group">
+                <div class="field-label"><span>Layer Opacity</span><span id="valLandcoverOp" class="val-readout">0.85</span></div>
+                <input id="rngLandcoverOp" type="range" class="ui-range" min="0.2" max="1" step="0.05" value="0.85" />
+              </div>
+              <div class="wc-key">
+                <div class="wc-item"><span class="wc-dot" style="background:#006400"></span>Tree / Forest</div>
+                <div class="wc-item"><span class="wc-dot" style="background:#ffbb22"></span>Shrubland</div>
+                <div class="wc-item"><span class="wc-dot" style="background:#ffff4c"></span>Grassland</div>
+                <div class="wc-item"><span class="wc-dot" style="background:#f096ff"></span>Cropland</div>
+                <div class="wc-item"><span class="wc-dot" style="background:#fa0000"></span>Built-up / Urban</div>
+                <div class="wc-item"><span class="wc-dot" style="background:#b4b4b4"></span>Bare / Sparse</div>
+                <div class="wc-item"><span class="wc-dot" style="background:#0096a0"></span>Wetland</div>
+                <div class="wc-item"><span class="wc-dot" style="background:#0064c8"></span>Water</div>
+              </div>
+            </div>
+            <div class="toggle-row" style="margin-top:8px;">
+              <div class="toggle-text">
+                <span class="toggle-title">Sentinel-2 NDVI</span>
+                <span class="toggle-sub">Least-cloudy scene via Earth Search</span>
+              </div>
+              <label class="switch"><input id="chkNdvi" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div id="ndviOpts" style="display:none;">
+              <div class="field-group">
+                <div class="field-label"><span>NDVI Opacity</span><span id="valNdviOp" class="val-readout">0.85</span></div>
+                <input id="rngNdviOp" type="range" class="ui-range" min="0.2" max="1" step="0.05" value="0.85" />
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-text"><span class="toggle-title">Major Roads (OSM)</span></div>
+              <label class="switch"><input id="chkRoads" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div id="roadsOpts" style="display:none;">
+              <div class="color-row">
+                <div class="color-left"><input id="colRoads" type="color" class="color-swatch" value="#6b4f3a" /><span>Road color</span></div>
+                <span id="hexRoads" class="hex-code">#6b4f3a</span>
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span>Opacity</span><span id="valRoadsOp" class="val-readout">0.9</span></div>
+                <input id="rngRoadsOp" type="range" class="ui-range" min="0.1" max="1" step="0.05" value="0.9" />
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-text"><span class="toggle-title">Include medium roads</span></div>
+                <label class="switch"><input id="chkMedRoads" type="checkbox" /><span class="slider-pill"></span></label>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-text"><span class="toggle-title">Cities &amp; Towns</span></div>
+              <label class="switch"><input id="chkCities" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div id="citiesOpts" style="display:none;">
+              <div class="field-group">
+                <div class="field-label"><span>Max Cities</span><span id="valMaxCities" class="val-readout">10</span></div>
+                <input id="rngMaxCities" type="range" class="ui-range" min="1" max="30" step="1" value="10" />
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span>Marker Size</span><span id="valCitySize" class="val-readout">3</span></div>
+                <input id="rngCitySize" type="range" class="ui-range" min="1" max="8" step="0.5" value="3" />
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-text"><span class="toggle-title">Show names</span></div>
+                <label class="switch"><input id="chkCityNames" type="checkbox" checked /><span class="slider-pill"></span></label>
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span>Label Size</span><span id="valCityLabelSize" class="val-readout">8</span></div>
+                <input id="rngCityLabelSize" type="range" class="ui-range" min="5" max="14" step="0.5" value="8" />
+              </div>
+              <div class="color-row">
+                <div class="color-left"><input id="colCities" type="color" class="color-swatch" value="#222222" /><span>City color</span></div>
+                <span id="hexCities" class="hex-code">#222222</span>
+              </div>
+            </div>
+            <div id="customLayersList" style="margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <!-- 5. BASEMAP -->
+        <div class="accordion-item" data-acc="basemap">
+          <button class="accordion-head"><span>🗺 Basemap</span><span>▸</span></button>
+          <div class="accordion-body">
+            <div class="field-group" style="margin-bottom:0;">
+              <div class="field-label"><span>Tile Source</span></div>
+              <select id="selBasemap" class="ui-select">
+                <option value="none">None (Vector Only)</option>
+                <option value="carto_light">Carto Light</option>
+                <option value="carto_voyager">Carto Voyager</option>
+                <option value="carto_dark">Carto Dark</option>
+                <option value="satellite">Satellite Imagery</option>
+                <option value="topographic">Topographic</option>
+                <option value="osm">Standard Street Map</option>
+                <option value="ocean">Ocean Topography (ESRI)</option>
+                <option value="gebco">GEBCO Bathymetry (WMS)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. MAIN BOUNDARY -->
+        <div class="accordion-item" data-acc="boundary">
+          <button class="accordion-head"><span>✎ Main Boundary</span><span>▸</span></button>
+          <div class="accordion-body">
+            <div class="color-row">
+              <div class="color-left"><input id="colMainBound" type="color" class="color-swatch" value="#222222" /><span>Boundary</span></div>
+              <span id="hexMainBound" class="hex-code">#222222</span>
+            </div>
+            <div class="field-group">
+              <div class="field-label"><span>Width</span><span id="valMainWidth" class="val-readout">2px</span></div>
+              <input id="rngMainWidth" type="range" class="ui-range" min="0.5" max="5" step="0.5" value="2" />
+            </div>
+            <div class="color-row">
+              <div class="color-left"><input id="colMainFill" type="color" class="color-swatch" value="#f0f0f0" /><span>Fill</span></div>
+              <span id="hexMainFill" class="hex-code">#f0f0f0</span>
+            </div>
+            <div class="field-group">
+              <div class="field-label"><span>Opacity</span><span id="valMainOp" class="val-readout">0.4</span></div>
+              <input id="rngMainOp" type="range" class="ui-range" min="0" max="1" step="0.05" value="0.4" />
+            </div>
+            <div class="color-row" style="margin-bottom:0;">
+              <div class="color-left"><input id="colHighlight" type="color" class="color-swatch" value="#e63946" /><span>Selection / Highlight</span></div>
+              <span id="hexHighlight" class="hex-code">#e63946</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. FRAME BORDER -->
+        <div class="accordion-item" data-acc="border">
+          <button class="accordion-head"><span>▢ Frame Border</span><span>▸</span></button>
+          <div class="accordion-body">
+            <div class="field-group">
+              <div class="field-label"><span>Border Style</span></div>
+              <select id="selBorderStyle" class="ui-select">
+                <option value="solid">Solid Line</option>
+                <option value="checker">Checkered (GIS)</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+            <div class="color-row">
+              <div class="color-left"><input id="colFrameBorder" type="color" class="color-swatch" value="#2a2a2a" /><span>Border Color</span></div>
+              <span id="hexFrameBorder" class="hex-code">#2a2a2a</span>
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <div class="field-label"><span>Border Width</span><span id="valFrameBorderW" class="val-readout">1.5px</span></div>
+              <input id="rngFrameBorderW" type="range" class="ui-range" min="0.5" max="25" step="0.5" value="1.5" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. GRID -->
+        <div class="accordion-item" data-acc="grid">
+          <button class="accordion-head"><span>▦ Grid</span><span>▸</span></button>
+          <div class="accordion-body">
+            <div class="toggle-row">
+              <div class="toggle-text"><span class="toggle-title">Coordinate Grid Lines</span></div>
+              <label class="switch"><input id="chkGridLines" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div class="field-label"><span>Density</span></div>
+            <div class="pill-row" id="gridDensityPills">
+              <button class="pill-btn active" data-density="auto">A</button>
+              <button class="pill-btn" data-density="0.25">0.25°</button>
+              <button class="pill-btn" data-density="0.5">0.5°</button>
+              <button class="pill-btn" data-density="1">1°</button>
+              <button class="pill-btn" data-density="2">2°</button>
+              <button class="pill-btn" data-density="5">5°</button>
+              <button class="pill-btn" data-density="10">10°</button>
+            </div>
+            <div class="color-row">
+              <div class="color-left"><input id="colGridLine" type="color" class="color-swatch" value="#888888" /><span>Line Color</span></div>
+              <span id="hexGridLine" class="hex-code">#888888</span>
+            </div>
+            <div class="field-group">
+              <div class="field-label"><span>Line Opacity</span><span id="valGridOp" class="val-readout">0.6</span></div>
+              <input id="rngGridOp" type="range" class="ui-range" min="0" max="1" step="0.05" value="0.6" />
+            </div>
+            <div class="field-group">
+              <div class="field-label"><span>Label Size</span><span id="valGridLblSize" class="val-readout">7px</span></div>
+              <input id="rngGridLblSize" type="range" class="ui-range" min="5" max="14" step="0.5" value="7" />
+            </div>
+            <div class="field-group">
+              <div class="field-label"><span>Label Padding</span><span id="valGridPad" class="val-readout">4px</span></div>
+              <input id="rngGridPad" type="range" class="ui-range" min="0" max="30" step="1" value="4" />
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-text"><span class="toggle-title">Bold Labels</span></div>
+              <label class="switch"><input id="chkGridBold" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-text"><span class="toggle-title">Rotate X (T/B)</span></div>
+              <label class="switch"><input id="chkGridRotX" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-text"><span class="toggle-title">Rotate Y (L/R)</span></div>
+              <label class="switch"><input id="chkGridRotY" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div class="field-label"><span>Active Sides</span></div>
+            <div class="pill-row" id="gridSidesPills">
+              <button class="pill-btn active" data-side="top">top</button>
+              <button class="pill-btn active" data-side="bot">bot</button>
+              <button class="pill-btn active" data-side="lef">lef</button>
+              <button class="pill-btn active" data-side="rig">rig</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. LEGEND -->
+        <div class="accordion-item" data-acc="legend">
+          <button class="accordion-head"><span>☰ Legend</span><span>▸</span></button>
+          <div class="accordion-body">
+            <div class="toggle-row">
+              <div class="toggle-text"><span class="toggle-title">Enable Map Legend</span></div>
+              <label class="switch"><input id="chkLegend" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div id="legendOpts" style="display:none;">
+              <div class="field-group">
+                <div class="field-label"><span>Font Size</span><span id="valLegFont" class="val-readout">8px</span></div>
+                <input id="rngLegFont" type="range" class="ui-range" min="6" max="18" step="1" value="8" />
+              </div>
+              <div class="color-row">
+                <div class="color-left"><input id="colLegBorder" type="color" class="color-swatch" value="#999999" /><span>Border Color</span></div>
+                <span id="hexLegBorder" class="hex-code">#999999</span>
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span>Border Thickness</span><span id="valLegBorderW" class="val-readout">0.7px</span></div>
+                <input id="rngLegBorderW" type="range" class="ui-range" min="0" max="4" step="0.5" value="0.7" />
+              </div>
+              <p class="toggle-sub" style="margin-bottom:8px;">Drag the legend box on the canvas to reposition it.</p>
+              <div id="legendItemsList"></div>
+              <button id="btnAddLegendEntry" class="btn btn-sm btn-full" type="button">+ New Legend Entry</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10. CENTROID POINTS -->
+        <div class="accordion-item" data-acc="centroids">
+          <button class="accordion-head"><span>⊙ Centroid Points</span><span>▸</span></button>
+          <div class="accordion-body">
+            <div class="toggle-row">
+              <div class="toggle-text">
+                <span class="toggle-title">Region Centroid Dots</span>
+                <span class="toggle-sub">One dot per sub-region at its geographic centre.</span>
+              </div>
+              <label class="switch"><input id="chkCentroids" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+            <div id="centroidOpts" style="display:none;">
+              <div class="field-group">
+                <div class="field-label"><span>Dot Size</span><span id="valDotSize" class="val-readout">4px</span></div>
+                <input id="rngDotSize" type="range" class="ui-range" min="1" max="12" step="0.5" value="4" />
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span>Opacity</span><span id="valDotOp" class="val-readout">0.9</span></div>
+                <input id="rngDotOp" type="range" class="ui-range" min="0.1" max="1" step="0.05" value="0.9" />
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-text"><span class="toggle-title">Dot Color Mode</span></div>
+                <button id="btnDotMode" class="btn btn-sm btn-primary" type="button">Fixed</button>
+              </div>
+              <div id="dotFixedRow" class="color-row" style="margin-bottom:0;">
+                <div class="color-left"><input id="colDotFixed" type="color" class="color-swatch" value="#e63946" /><span>Fixed Color</span></div>
+                <span id="hexDotFixed" class="hex-code">#e63946</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 11. OVERLAYS -->
+        <div class="accordion-item" data-acc="overlays">
+          <button class="accordion-head"><span>🧭 Overlays</span><span>▸</span></button>
+          <div class="accordion-body">
+            <div class="toggle-row">
+              <div class="toggle-text"><span class="toggle-title">North Arrow / Compass</span></div>
+              <label class="switch"><input id="chkNorthArrow" type="checkbox" checked /><span class="slider-pill"></span></label>
+            </div>
+            <div id="northOpts">
+              <div class="field-group">
+                <div class="field-label"><span>STYLE</span></div>
+                <select id="selNorthStyle" class="ui-select">
+                  <option value="classic">Classic GIS</option>
+                  <option value="minimal">Minimalist</option>
+                  <option value="pointer">Sleek Pointer</option>
+                  <option value="rose">Compass Rose</option>
+                </select>
+              </div>
+              <div class="color-row">
+                <div class="color-left"><input id="colNorth" type="color" class="color-swatch" value="#1b4332" /><span>Color</span></div>
+                <span id="hexNorth" class="hex-code">#1b4332</span>
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span>Size</span><span id="valNorthSize" class="val-readout">1.5x</span></div>
+                <input id="rngNorthSize" type="range" class="ui-range" min="0.5" max="3" step="0.1" value="1.5" />
+              </div>
+              <p class="toggle-sub" style="margin-bottom:10px;">Tip: Click and drag arrow on map to reposition.</p>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-text"><span class="toggle-title">Precision Scale Bar</span></div>
+              <label class="switch"><input id="chkScaleBar" type="checkbox" checked /><span class="slider-pill"></span></label>
+            </div>
+            <div id="scaleOpts">
+              <div class="field-group">
+                <div class="field-label"><span>STYLE</span></div>
+                <select id="selScaleStyle" class="ui-select">
+                  <option value="simple">Simple Line</option>
+                  <option value="bar">Solid Bar</option>
+                  <option value="stepped">Stepped (GIS)</option>
+                </select>
+              </div>
+              <div class="color-row">
+                <div class="color-left"><input id="colScale" type="color" class="color-swatch" value="#444444" /><span>Color</span></div>
+                <span id="hexScale" class="hex-code">#444444</span>
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span>Scaler</span><span id="valScaleScaler" class="val-readout">1</span></div>
+                <input id="rngScaleScaler" type="range" class="ui-range" min="0.5" max="2.5" step="0.1" value="1" />
+              </div>
+              <p class="toggle-sub" style="margin-bottom:10px;">Tip: Click and drag scale bar on map to reposition.</p>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-text"><span class="toggle-title">Map Title / Label</span></div>
+              <label class="switch"><input id="chkMapTitle" type="checkbox" checked /><span class="slider-pill"></span></label>
+            </div>
+            <div class="field-group">
+              <input id="inpMapTitle" type="text" class="ui-input" placeholder="Auto-generated title" />
+            </div>
+            <div class="toggle-row" style="margin-bottom:0;">
+              <div class="toggle-text">
+                <span class="toggle-title">Embed Citation Footer</span>
+                <span class="toggle-sub">Include AcadGIS citation &amp; data attribution on canvas</span>
+              </div>
+              <label class="switch"><input id="chkCanvasCite" type="checkbox" /><span class="slider-pill"></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== WELCOME / CITATION & ABOUT MODAL ==================== -->
+  <div id="modalAbout" class="modal-backdrop">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div class="modal-title">
+          <img src="/brand/png/icon-64.png" width="24" height="24" style="border-radius:6px;" alt="AcadGIS" />
+          <span>Welcome to AcadGIS-Desktop (v3.0)</span>
+        </div>
+        <button class="modal-close" data-close="modalAbout">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="bullet-list">
+          <div class="bullet-item">
+            <span class="bullet-icon" style="color:#10b981;">✔</span>
+            <div>
+              <strong>Free &amp; Open-Source Windows Desktop Studio.</strong> Built on the <a href="https://github.com/riponcm/AcadGIS" target="_blank">AcadGIS Python package</a> under the <strong>Apache-2.0 License</strong> — unlimited maps, rasters, vectors, and publication exports (PNG, SVG, PDF).
+            </div>
+          </div>
+          <div class="bullet-item">
+            <span class="bullet-icon" style="color:#38bdf8;">🌐</span>
+            <div>
+              <strong>Internet GIS Access Included.</strong> Download GADM 4.1 boundaries, Copernicus GLO-30 DEM rasters, ESA WorldCover 10m land cover, Sentinel-2 NDVI, OpenStreetMap rivers/roads, and Natural Earth datasets directly to your local cache.
+            </div>
+          </div>
+          <div class="bullet-item">
+            <span class="bullet-icon" style="color:#10b981;">✦</span>
+            <div>
+              <strong>Redesign Credit:</strong> Redesign Idea – <strong>K.S.Chandra, 2026</strong>, <a href="mailto:kavikondalaschandra@gmail.com">kavikondalaschandra@gmail.com</a> · Repository: <a href="https://github.com/kavikondalachandra/AcadGIS-Desktop" target="_blank">github.com/kavikondalachandra/AcadGIS-Desktop</a>
+            </div>
+          </div>
+          <div class="bullet-item">
+            <span class="bullet-icon" style="color:#f59e0b;">📚</span>
+            <div>
+              <strong>Source Links:</strong> Original Website <a href="https://acadgis.com" target="_blank">acadgis.com</a> · Web App <a href="https://app.acadgis.com" target="_blank">app.acadgis.com</a> · Docs <a href="https://doc.acadgis.com" target="_blank">doc.acadgis.com</a> · Source GitHub <a href="https://github.com/riponcm/AcadGIS" target="_blank">github.com/riponcm/AcadGIS</a>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:4px;">
+          <div class="field-label"><span>SOURCE CITATION (APA / TEXT)</span></div>
+          <div id="txtCiteApa" class="citation-box"></div>
+        </div>
+        <div>
+          <div class="field-label"><span>BIBTEX CITATION</span></div>
+          <div id="txtCiteBibtex" class="citation-box"></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button id="btnCopyApa" class="btn btn-sm">Copy APA Citation</button>
+          <button id="btnCopyBibtex" class="btn btn-sm">Copy BibTeX</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a href="https://github.com/riponcm/AcadGIS" target="_blank" class="btn" style="text-decoration:none;">☆ Source GitHub</a>
+        <a href="https://github.com/kavikondalachandra/AcadGIS-Desktop" target="_blank" class="btn" style="text-decoration:none;">💻 Desktop GitHub</a>
+        <button id="btnStartMapping" class="btn btn-primary">Got it — start mapping</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== INTERNET GIS DOWNLOADER MODAL ==================== -->
+  <div id="modalDownloader" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div class="modal-title"><span>🌐 Internet GIS Data Downloader &amp; Cache Library</span></div>
+        <button class="modal-close" data-close="modalDownloader">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="dl-tabs">
+          <button class="pill-btn active" data-dltab="datasets">Download GIS Datasets</button>
+          <button class="pill-btn" data-dltab="customurl">Direct URL Download</button>
+          <button class="pill-btn" data-dltab="library">Downloaded &amp; Cached Library</button>
+        </div>
+
+        <div id="dlTabDatasets">
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div>
+              <div class="field-label"><span>Target Country / Area</span></div>
+              <select id="dlCountry" class="ui-select"></select>
+            </div>
+            <div>
+              <div class="field-label"><span>Optional Sub-region / State</span></div>
+              <input id="dlWithin" type="text" class="ui-input" placeholder="e.g. Dhaka or West Bengal (optional)" />
+            </div>
+          </div>
+          <div class="dl-grid">
+            <div class="dl-card">
+              <h4>1. GADM 4.1 Boundaries (Vector)</h4>
+              <p>Download global administrative polygons (Country, State, District, Sub-district) as GeoJSON or GeoPackage.</p>
+              <div class="grid-2">
+                <select id="dlGadmLevel" class="ui-select">
+                  <option value="0">Level 0 (Country)</option>
+                  <option value="1" selected>Level 1 (State/Div)</option>
+                  <option value="2">Level 2 (District)</option>
+                  <option value="3">Level 3 (Sub-district)</option>
+                </select>
+                <select id="dlGadmFmt" class="ui-select">
+                  <option value="geojson">GeoJSON</option>
+                  <option value="gpkg">GeoPackage</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnDlGadm">Download GADM Boundaries</button>
+            </div>
+
+            <div class="dl-card">
+              <h4>2. Copernicus GLO-30 DEM (Raster .tif)</h4>
+              <p>Download 30 m Digital Elevation Model from AWS Open Data clipped to the target area as a GeoTIFF.</p>
+              <button class="btn btn-primary btn-sm" id="btnDlDem">Download DEM GeoTIFF</button>
+            </div>
+
+            <div class="dl-card">
+              <h4>3. ESA WorldCover 10m (Raster .tif)</h4>
+              <p>Download 10 m global land-cover classification GeoTIFF (v200 2021 / v100 2020).</p>
+              <div class="grid-2">
+                <select id="dlWcYear" class="ui-select">
+                  <option value="2021">2021 (v200)</option>
+                  <option value="2020">2020 (v100)</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="btnDlWorldcover">Download Land Cover</button>
+              </div>
+            </div>
+
+            <div class="dl-card">
+              <h4>4. Sentinel-2 NDVI (Raster .tif)</h4>
+              <p>Query Earth Search STAC API for least-cloudy Sentinel-2 L2A scene and compute NDVI GeoTIFF.</p>
+              <div class="grid-2">
+                <input id="dlNdviStart" type="text" class="ui-input" value="2024-01-01" />
+                <input id="dlNdviEnd" type="text" class="ui-input" value="2026-12-31" />
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnDlNdvi">Fetch &amp; Download NDVI</button>
+            </div>
+
+            <div class="dl-card">
+              <h4>5. OpenStreetMap Vectors (Overpass)</h4>
+              <p>Download dense OSM rivers/waterways or major roads for the target area as GeoJSON/GeoPackage.</p>
+              <div class="grid-2">
+                <button class="btn btn-sm" id="btnDlOsmRivers">Download OSM Rivers</button>
+                <button class="btn btn-sm" id="btnDlOsmRoads">Download OSM Roads</button>
+              </div>
+            </div>
+
+            <div class="dl-card">
+              <h4>6. Natural Earth 10m Global Vectors</h4>
+              <p>High-resolution global rivers, lakes &amp; populated cities cached locally for instant offline mapping.</p>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm" id="btnDlNeRivers">Rivers 10m</button>
+                <button class="btn btn-sm" id="btnDlNeLakes">Lakes 10m</button>
+                <button class="btn btn-sm" id="btnDlNeCities">Cities 10m</button>
+              </div>
+            </div>
+          </div>
+          <div id="dlStatusMsg" class="toggle-sub" style="margin-top:10px;color:var(--accent);"></div>
+        </div>
+
+        <div id="dlTabCustomUrl" style="display:none;">
+          <div class="field-group">
+            <div class="field-label"><span>Direct Raster / Vector / CSV URL (http:// or https://)</span></div>
+            <input id="inpCustomUrl" type="url" class="ui-input" placeholder="https://example.com/data/elevation.tif or boundaries.geojson" />
+          </div>
+          <div class="field-group">
+            <div class="field-label"><span>Optional Save Filename</span></div>
+            <input id="inpCustomFname" type="text" class="ui-input" placeholder="my_dataset.tif" />
+          </div>
+          <button id="btnDlCustomUrl" class="btn btn-primary">Download from URL</button>
+          <div id="dlUrlMsg" class="toggle-sub" style="margin-top:10px;"></div>
+        </div>
+
+        <div id="dlTabLibrary" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span id="cachePathLbl" class="toggle-sub"></span>
+            <div style="display:flex;gap:6px;">
+              <button id="btnOpenCacheFolder" class="btn btn-sm">Open Folder</button>
+              <button id="btnRefreshCache" class="btn btn-sm">Refresh</button>
+            </div>
+          </div>
+          <div id="cacheFilesList" class="stack-v"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="modalDownloader">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EXPORT MODAL ==================== -->
+  <div id="modalExport" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title"><span id="exportModalTitle">Export PNG</span></div>
+        <button class="modal-close" data-close="modalExport">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="exportQualityWrap" class="stack-v">
+          <div class="quality-card active" data-quality="high">
+            <div>
+              <div style="font-weight:700;">High <span class="val-readout">~10–32 MB</span></div>
+              <div class="toggle-sub">4× resolution · Publication quality. Best for print.</div>
+            </div>
+            <span>●</span>
+          </div>
+          <div class="quality-card" data-quality="medium">
+            <div>
+              <div style="font-weight:700;">Medium <span class="val-readout">~2–8 MB</span></div>
+              <div class="toggle-sub">2× resolution · Lossless, smaller file. Good for web.</div>
+            </div>
+            <span>○</span>
+          </div>
+          <div class="quality-card" data-quality="small">
+            <div>
+              <div style="font-weight:700;">Small <span class="val-readout">~0.3–2 MB</span></div>
+              <div class="toggle-sub">1× resolution · Compressed. Smallest file size.</div>
+            </div>
+            <span>○</span>
+          </div>
+        </div>
+        <div id="exportSvgNotice" class="toggle-sub" style="display:none;font-size:12.5px;">
+          SVG is always full vector quality — file size is minimal regardless.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="modalExport">Cancel</button>
+        <button id="btnConfirmExport" class="btn btn-primary">Export</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

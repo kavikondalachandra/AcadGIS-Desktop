@@ -1,0 +1,23 @@
+AcadGIS-Desktop
+Copyright 2026 AcadGIS contributors & K.S.Chandra (kavikondalaschandra@gmail.com)
+
+This product is a Windows Desktop redesign derived from AcadGIS
+(https://acadgis.com · https://app.acadgis.com · https://github.com/riponcm/AcadGIS).
+
+Redesign Idea – K.S.Chandra, 2026, kavikondalaschandra@gmail.com
+Redesigned Repository: https://github.com/kavikondalachandra/AcadGIS-Desktop
+
+Original AcadGIS Copyright 2026 AcadGIS contributors (Ripon Chandra Malo, Shatabdi Roy, Tong Qiu).
+If AcadGIS or AcadGIS-Desktop helps your research, please cite:
+  Malo, R. C., Roy, S., & Qiu, T. (2026). AcadGIS: A Single-Import Python Package
+  for Reproducible, Publication-Ready Academic Maps. arXiv:2607.10017.
+  DOI: 10.48550/arXiv.2607.10017
+
+Data Sources Attribution:
+- Administrative boundaries: GADM 4.1 (https://gadm.org) via pygadm (academic / non-commercial use).
+- Terrain DEM: Copernicus GLO-30 (AWS Open Data).
+- Land Cover: ESA WorldCover 10 m (v100 2020 / v200 2021).
+- Satellite NDVI: Sentinel-2 L2A via Element84 Earth Search STAC.
+- Rivers, lakes, places & coastlines: Natural Earth and OpenStreetMap (© OpenStreetMap contributors, ODbL).
+
+This software is licensed under the Apache License, Version 2.0. See the LICENSE file for the full text.

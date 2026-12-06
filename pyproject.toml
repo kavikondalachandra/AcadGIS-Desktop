@@ -1,0 +1,77 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "AcadGIS-Desktop"
+version = "3.0.0"
+description = "AcadGIS-Desktop: Windows Desktop GIS Studio for publication-ready academic maps, with internet raster/vector downloaders."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "Ripon Chandra Malo", email = "riponce.buet@gmail.com" },
+    { name = "K.S.Chandra (Desktop Redesign)", email = "kavikondalaschandra@gmail.com" },
+]
+keywords = [
+    "gis", "geospatial", "cartography", "desktop-gis", "study-area-map",
+    "research-map", "choropleth", "locator-map", "geopandas", "matplotlib",
+    "gadm", "copernicus-dem", "sentinel-2", "esa-worldcover", "openstreetmap",
+    "pyqt6", "windows-desktop", "acadgis",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+    "geopandas>=0.12",
+    "matplotlib>=3.6",
+    "numpy>=1.22",
+    "pandas>=1.5",
+    "shapely>=2.0",
+    "Flask>=3.0",
+    "PyQt6>=6.6",
+    "PyQt6-WebEngine>=6.6",
+    "PyMuPDF>=1.24",
+    "requests>=2.31",
+    "pygadm>=0.5",
+    "rapidfuzz>=3.0",
+    "mapclassify>=2.5",
+    "rasterio>=1.3",
+    "rioxarray>=0.13",
+    "contextily>=1.3",
+    "xyzservices>=2023.0",
+]
+
+[project.optional-dependencies]
+drainage = ["pysheds>=0.3"]
+dev = ["pytest>=7.0", "pyinstaller>=6.0"]
+
+[project.scripts]
+acadgis-desktop-cli = "acadgis_desktop.app:main"
+
+[project.gui-scripts]
+acadgis-desktop = "acadgis_desktop.app:main"
+
+[project.urls]
+Homepage = "https://github.com/kavikondalachandra/AcadGIS-Desktop"
+"Source Website" = "https://acadgis.com"
+"Source Web App" = "https://app.acadgis.com"
+"Source Repository" = "https://github.com/riponcm/AcadGIS"
+"Documentation" = "https://doc.acadgis.com"
+
+[tool.setuptools.packages.find]
+include = ["acadgis*", "acadgis_desktop*"]
+
+[tool.setuptools.package-data]
+acadgis = ["data/samples/*.geojson"]
+acadgis_desktop = ["ui/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::UserWarning"]
