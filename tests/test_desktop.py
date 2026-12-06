@@ -97,6 +97,10 @@ def test_flask_api_routes_and_exports():
     health = client.get("/api/health").get_json()
     assert health["status"] == "ok"
 
+    conn = client.get("/api/connectivity")
+    assert conn.status_code == 200
+    assert "online" in conn.get_json()
+
     b_resp = client.get("/api/boundaries?country=Iraq&level=1&download=false")
     assert b_resp.status_code == 200
     assert "Babil" in b_resp.get_json()["names"]

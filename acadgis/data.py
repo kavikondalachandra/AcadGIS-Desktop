@@ -115,21 +115,78 @@ def _from_cache(country_key: str, level: int) -> Optional[gpd.GeoDataFrame]:
     return None
 
 
-def _download(country: str, level: int, country_key: str) -> gpd.GeoDataFrame:
+def _resolve_iso3(country: str) -> Optional[str]:
+    """Return canonical ISO3 code (preferring non-Z codes like IND) from pygadm."""
     try:
         import pygadm
-    except Exception as exc:  # pragma: no cover
-        raise RuntimeError(
-            "Live boundary download needs the optional dependency 'pygadm'.\n"
-            "Install it with:  pip install pygadm\n"
-            "Or use one of the bundled offline countries: "
-            f"{sorted({c for c, _ in _BUNDLED})}"
-        ) from exc
 
-    if country_key == "india":
-        gdf = pygadm.Items(admin="IND", content_level=level)
-    else:
-        gdf = pygadm.Items(name=country, content_level=level)
+        df = pygadm._df()
+        matches = df[df["NAME_0"].astype(str).str.strip().str.lower() == country.strip().lower()]
+        if len(matches):
+            codes = [str(c).strip() for c in matches["GID_0"].dropna().unique()]
+            non_z = [c for c in codes if not c.startswith("Z")]
+            return non_z[0] if non_z else codes[0]
+    except Exception:
+        pass
+    return None
+
+
+def _download_direct_gadm(iso3: str, level: int) -> gpd.GeoDataFrame:
+    """Fallback direct download from geodata.ucdavis.edu when pygadm raises."""
+    import io
+    import zipfile
+    import requests
+
+    urls = [
+        f"https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_{iso3}_{level}.json",
+        f"https://geodata.ucdavis.edu/gadm/gadm4.1/json/gadm41_{iso3}_{level}.json.zip",
+    ]
+    last_exc: Optional[Exception] = None
+    for url in urls:
+        try:
+            resp = requests.get(url, timeout=60)
+            resp.raise_for_status()
+            if url.endswith(".zip"):
+                with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
+                    inner = zf.namelist()[0]
+                    gdf = gpd.read_file(io.BytesIO(zf.read(inner)))
+            else:
+                gdf = gpd.read_file(io.BytesIO(resp.content))
+            if "COUNTRY" in gdf.columns and "NAME_0" not in gdf.columns:
+                gdf = gdf.rename(columns={"COUNTRY": "NAME_0"})
+            return gdf
+        except Exception as exc:
+            last_exc = exc
+            continue
+    if last_exc is not None:
+        raise last_exc
+    raise RuntimeError(f"Could not download GADM {iso3} level {level}.")
+
+
+def _download(country: str, level: int, country_key: str) -> gpd.GeoDataFrame:
+    gdf = None
+    iso3 = _resolve_iso3(country)
+    try:
+        import pygadm
+
+        if iso3:
+            gdf = pygadm.Items(admin=iso3, content_level=level)
+        else:
+            gdf = pygadm.Items(name=country, content_level=level)
+    except Exception as exc:
+        if iso3:
+            try:
+                gdf = _download_direct_gadm(iso3, level)
+            except Exception as fallback_exc:
+                raise RuntimeError(
+                    f"Online GADM boundary download failed for {country!r} (level {level}): {fallback_exc}"
+                ) from fallback_exc
+        else:
+            raise RuntimeError(
+                "Live boundary download needs internet access and 'pygadm'/'requests'. "
+                f"Error for {country!r}: {exc}"
+            ) from exc
+
     if gdf.crs is None:
         gdf = gdf.set_crs("EPSG:4326")
     # cache for next time

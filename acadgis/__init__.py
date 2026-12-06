@@ -50,7 +50,29 @@ def _configure_proj_gdal() -> None:
             return
 
 
+def _configure_ssl_certs() -> None:
+    """Ensure requests, urllib3, aiohttp, and GDAL/libcurl locate CA certs in frozen builds."""
+    candidates = []
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        candidates.append(Path(sys._MEIPASS) / "certifi" / "cacert.pem")
+    try:
+        import certifi
+
+        candidates.append(Path(certifi.where()))
+    except Exception:
+        pass
+    for ca_path in candidates:
+        if ca_path.exists():
+            ca_str = str(ca_path)
+            for var in ("SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE"):
+                cur = os.environ.get(var, "").strip()
+                if not cur or not Path(cur).exists():
+                    os.environ[var] = ca_str
+            return
+
+
 _configure_proj_gdal()
+_configure_ssl_certs()
 
 # --- batteries included: re-export the common scientific stack so users can
 # do everything through `agis.` without separate imports -------------------- #

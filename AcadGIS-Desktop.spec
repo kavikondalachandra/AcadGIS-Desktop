@@ -23,6 +23,13 @@ hiddenimports = [
     "bcrypt",
     "pymupdf",
     "pygadm",
+    "certifi",
+    "requests",
+    "requests_cache",
+    "urllib3",
+    "charset_normalizer",
+    "mercantile",
+    "aiohttp",
     "mapclassify",
     "rapidfuzz",
     "rioxarray",
@@ -33,7 +40,21 @@ hiddenimports = [
     "geopandas",
 ]
 
-for pkg in ("rasterio", "pyogrio", "pygadm", "xyzservices", "mapclassify", "geopandas", "pyproj"):
+for pkg in (
+    "certifi",
+    "requests",
+    "requests_cache",
+    "urllib3",
+    "rasterio",
+    "pyogrio",
+    "pygadm",
+    "contextily",
+    "mercantile",
+    "xyzservices",
+    "mapclassify",
+    "geopandas",
+    "pyproj",
+):
     try:
         d, b, h = collect_all(pkg)
         datas.extend(d)

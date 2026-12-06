@@ -1584,7 +1584,7 @@
       $("lblLevel1").textContent = meta.levelLabels[0];
       $("lblLevel2").textContent = meta.levelLabels[1];
       $("lblLevel3").textContent = meta.levelLabels[2];
-      $("countryBadge").textContent = meta.bundled ? "Offline Ready" : "GADM Online";
+      $("countryBadge").textContent = meta.bundled ? "Offline + Online" : "GADM Online";
     }
 
     setLoading(true, `Loading ${country}...`);
@@ -1950,10 +1950,34 @@
     }
   }
 
+  async function refreshConnectivity(announce = false) {
+    const btn = $("btnConnectivity");
+    if (!btn) return;
+    btn.textContent = "🔄 Checking...";
+    try {
+      const c = await apiJson("/api/connectivity");
+      if (c.online) {
+        btn.textContent = "🟢 Online";
+        btn.title = `Connected (${c.checkedUrl}) — live GADM, basemaps, Copernicus DEM, WorldCover, NDVI, OSM & web links enabled`;
+        if (announce) showToast(`Online access verified (${c.checkedUrl})`);
+      } else {
+        btn.textContent = "🟡 Offline";
+        btn.title = "No internet detected — bundled countries (Bangladesh, India, Iraq, USA) and local cache work offline";
+        if (announce) showToast("Offline mode: using bundled offline GIS datasets", 4000);
+      }
+    } catch {
+      btn.textContent = "🟡 Offline";
+    }
+  }
+
   // ==================== INITIALIZATION ====================
   async function boot() {
     initFramesForTemplate("two", false);
     setupCanvasInteraction();
+    if ($("btnConnectivity")) {
+      $("btnConnectivity").onclick = () => refreshConnectivity(true);
+    }
+    refreshConnectivity(false);
 
     // Load metadata + countries + current auth session
     try {

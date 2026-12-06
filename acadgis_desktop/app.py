@@ -15,15 +15,33 @@ def _build_qt_classes():
     from PyQt6.QtCore import QUrl
     from PyQt6.QtGui import QDesktopServices, QIcon
     from PyQt6.QtWidgets import QApplication, QFileDialog, QMainWindow
-    from PyQt6.QtWebEngineCore import QWebEngineDownloadRequest, QWebEnginePage
+    from PyQt6.QtWebEngineCore import QWebEngineDownloadRequest, QWebEnginePage, QWebEngineSettings
     from PyQt6.QtWebEngineWidgets import QWebEngineView
 
+    class _ExternalLinkPage(QWebEnginePage):
+        """Transient page that intercepts target=_blank / window.open() URLs cleanly."""
+
+        def __init__(self, owner: "DesktopWebPage") -> None:
+            super().__init__(owner.profile(), owner)
+            self._owner = owner
+
+        def acceptNavigationRequest(self, url: QUrl, nav_type, is_main_frame: bool) -> bool:
+            s = url.toString()
+            if s.startswith(self._owner.local_origin):
+                self._owner.load(url)
+            elif url.scheme() in ("http", "https", "mailto"):
+                QDesktopServices.openUrl(url)
+            self._owner._pending_popups.discard(self)
+            self.deleteLater()
+            return False
+
     class DesktopWebPage(QWebEnginePage):
-        """Open external http/https/mailto links in the default OS browser/mailer."""
+        """Open external http/https/mailto links (including target=_blank) in OS browser."""
 
         def __init__(self, local_origin: str, parent=None) -> None:
             super().__init__(parent)
             self.local_origin = local_origin
+            self._pending_popups: set[_ExternalLinkPage] = set()
 
         def acceptNavigationRequest(self, url: QUrl, nav_type, is_main_frame: bool) -> bool:
             s = url.toString()
@@ -33,6 +51,11 @@ def _build_qt_classes():
                 QDesktopServices.openUrl(url)
                 return False
             return super().acceptNavigationRequest(url, nav_type, is_main_frame)
+
+        def createWindow(self, _win_type):
+            popup = _ExternalLinkPage(self)
+            self._pending_popups.add(popup)
+            return popup
 
     class AcadGISMainWindow(QMainWindow):
         """Main desktop window hosting the AcadGIS-Desktop interactive workspace."""
@@ -50,6 +73,9 @@ def _build_qt_classes():
 
             self.web = QWebEngineView(self)
             page = DesktopWebPage(server_url, self.web)
+            settings = page.settings()
+            settings.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True)
+            settings.setAttribute(QWebEngineSettings.WebAttribute.JavascriptCanOpenWindows, True)
             self.web.setPage(page)
 
             profile = self.web.page().profile()
@@ -100,18 +126,28 @@ def main(argv=None) -> int:
         action="store_true",
         help="Start server, verify /api/health, and exit cleanly (for CI smoke tests)",
     )
+    parser.add_argument(
+        "--verify-online",
+        action="store_true",
+        help="Verify TLS & external GIS connectivity inside this runtime and exit cleanly",
+    )
     args = parser.parse_args(argv)
 
     server = ServerThread(port=args.port)
     server.start()
 
-    if args.headless_smoke:
+    if args.headless_smoke or args.verify_online:
         import urllib.request
         import json
 
         with urllib.request.urlopen(f"{server.url}/api/health", timeout=10) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         assert data.get("status") == "ok"
+        if args.verify_online:
+            with urllib.request.urlopen(f"{server.url}/api/connectivity", timeout=15) as cresp:
+                cdata = json.loads(cresp.read().decode("utf-8"))
+            print(json.dumps(cdata))
+            assert cdata.get("online") is True, f"Online check failed: {cdata}"
         server.shutdown()
         return 0
 

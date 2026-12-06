@@ -75,6 +75,30 @@ def create_app() -> Flask:
     def api_health():
         return jsonify({"status": "ok", "metadata": get_metadata()})
 
+    @app.get("/api/connectivity")
+    def api_connectivity():
+        import requests
+
+        probe_urls = [
+            "https://geodata.ucdavis.edu",
+            "https://acadgis.com",
+            "https://tile.openstreetmap.org/0/0/0.png",
+        ]
+        last_err = None
+        for url in probe_urls:
+            try:
+                r = requests.head(
+                    url,
+                    timeout=3.0,
+                    allow_redirects=True,
+                    headers={"User-Agent": "AcadGIS-Desktop/3.0"},
+                )
+                if r.status_code < 500:
+                    return jsonify({"online": True, "checkedUrl": url, "statusCode": r.status_code})
+            except Exception as exc:
+                last_err = str(exc)
+        return jsonify({"online": False, "checkedUrl": None, "error": last_err or "Unreachable"})
+
     @app.get("/api/metadata")
     def api_metadata():
         return jsonify(get_metadata())
