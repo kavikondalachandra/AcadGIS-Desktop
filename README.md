@@ -101,9 +101,14 @@ If you use **AcadGIS** or **AcadGIS-Desktop** in your research, please cite the 
 
 - **Source Website**: [https://acadgis.com](https://acadgis.com) · [https://app.acadgis.com](https://app.acadgis.com)
 - **Original Package Repository**: [https://github.com/riponcm/AcadGIS](https://github.com/riponcm/AcadGIS)
-- **Collaborator (Original Author)**: Ripon Chandra Malo — [riponce.buet@gmail.com](mailto:riponce.buet@gmail.com) ([github.com/riponcm/AcadGIS](https://github.com/riponcm/AcadGIS))
-- **Redesign Idea**: K.S.Chandra, 2026 — [kavikondalaschandra@gmail.com](mailto:kavikondalaschandra@gmail.com)
 - **Desktop Repository**: [https://github.com/kavikondalachandra/AcadGIS-Desktop](https://github.com/kavikondalachandra/AcadGIS-Desktop)
+
+## Contributors
+
+| Contributor | Role | GitHub | Contact |
+|---|---|---|---|
+| **K. S. Chandra** | Desktop Redesign Lead (2026) | [@kavikondalachandra](https://github.com/kavikondalachandra) | [kavikondalaschandra@gmail.com](mailto:kavikondalaschandra@gmail.com) |
+| **Ripon Chandra Malo** | Collaborator & Original AcadGIS Author | [@riponcm](https://github.com/riponcm) | [riponce.buet@gmail.com](mailto:riponce.buet@gmail.com) |
 
 ## License
 
